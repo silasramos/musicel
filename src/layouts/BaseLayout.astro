@@ -562,8 +562,11 @@ const schemas = jsonLd
             return;
           }
 
-          if (target.closest('[data-close-cart]')) {
-            e.preventDefault();
+          const closeTrigger = target.closest('[data-close-cart]');
+          if (closeTrigger) {
+            if (!(closeTrigger instanceof HTMLAnchorElement && closeTrigger.getAttribute('href'))) {
+              e.preventDefault();
+            }
             closeDrawer();
             return;
           }
