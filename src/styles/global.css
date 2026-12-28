@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta oficial do Instituto Musicel (extraída do tema original + refinamento de contraste) */
+  --color-musicel-ink: #092F37;
+  --color-musicel-deep: #103339;
+  --color-musicel-teal: #206773;
+  --color-musicel-cyan: #309AAC;
+  --color-musicel-aqua: #80BDC8;
+  --color-musicel-mint: #E7F1F0;
+  --color-musicel-mist: #F4F9F8;
+
+  /* Acentos lúdicos & artísticos da marca */
+  --color-musicel-peach: #FFC9B9;
+  --color-musicel-peach-soft: #FFE4DC;
+  --color-musicel-coral: #B85C47;
+  --color-musicel-cream: #FEF0D3;
+  --color-musicel-cream-soft: #FFF8EB;
+  --color-musicel-lavender: #D4C9FF;
+  --color-musicel-lavender-soft: #EFEBFF;
+  --color-musicel-plum: #555066;
+
+  /* Neutros quentes */
+  --color-musicel-slate: #3E5559;
+  --color-musicel-muted: #61767A;
+  --color-musicel-border: #DCE7E6;
+  --color-musicel-surface: #FFFFFF;
+
+  /* Tipografia */
+  --font-sans: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
+
+  /* Sombras refinadas */
+  --shadow-soft: 0 10px 30px -12px rgba(9, 47, 55, 0.12);
+  --shadow-card: 0 18px 44px -18px rgba(9, 47, 55, 0.18);
+  --shadow-glow: 0 16px 40px -12px rgba(48, 154, 172, 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FBFDFF;
+    color: var(--color-musicel-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--color-musicel-peach);
+    color: var(--color-musicel-ink);
+  }
+}
+
+/* Textura sutil editorial para seções claras e escuras */
+.bg-staff-pattern {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 17px,
+      rgba(48, 154, 172, 0.08) 17px,
+      rgba(48, 154, 172, 0.08) 18px
+    );
+}
+
+.bg-staff-dark {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 21px,
+      rgba(128, 189, 200, 0.09) 21px,
+      rgba(128, 189, 200, 0.09) 22px
+    );
+}
+
+.bg-dot-mint {
+  background-image: radial-gradient(rgba(32, 103, 115, 0.12) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Botões refinados */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  background-color: var(--color-musicel-ink);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0.85rem 1.65rem;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
+  box-shadow: 0 12px 26px -14px rgba(9, 47, 55, 0.55);
+}
+.btn-primary:hover {
+  background-color: var(--color-musicel-teal);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  background-color: var(--color-musicel-peach);
+  color: var(--color-musicel-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0.85rem 1.65rem;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
+  box-shadow: 0 12px 28px -14px rgba(184, 92, 71, 0.5);
+}
+.btn-accent:hover {
+  background-color: #ffb8a2;
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(9, 47, 55, 0.22);
+  background-color: rgba(255, 255, 255, 0.82);
+  color: var(--color-musicel-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0.8rem 1.55rem;
+  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  backdrop-filter: blur(8px);
+}
+.btn-outline:hover {
+  border-color: var(--color-musicel-teal);
+  color: var(--color-musicel-teal);
+  background-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0.8rem 1.55rem;
+  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  backdrop-filter: blur(8px);
+}
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Badge editorial */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.38rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Animação sutil de reveal ao rolar (respeita prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .float-slow {
+    animation: floatSlow 7s ease-in-out infinite;
+  }
+  .float-slow-delay {
+    animation: floatSlow 8.5s ease-in-out 1.4s infinite;
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+}
+
+/* Utilitário para truncar linhas */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Ocultar barra de rolagem horizontal mantendo scroll suave */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

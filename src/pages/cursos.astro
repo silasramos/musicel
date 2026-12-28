@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import events from '../data/events.json';
+import { buildWhatsAppUrl } from '../data/site';
+
+const wa = buildWhatsAppUrl('Olá! Gostaria de saber sobre as próximas turmas dos cursos presenciais e online do Instituto Musicel.');
+
+function formatDateBR(iso: string) {
+  if (!iso) return 'Edição anterior';
+  try {
+    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch {
+    return iso;
+  }
+}
+---
+
+<BaseLayout
+  title="Cursos Online e Presenciais | Instituto Musicel"
+  description="Capacitação e formação profissionalizante para educadores musicais. Conheça a série A Arte de Ensinar Encantando e os cursos online do Instituto Musicel."
+>
+  <PageHero
+    eyebrow="Capacitação & Eventos"
+    title="Cursos Online e"
+    italicWord="Presenciais"
+    description="Formação continuada para educadores, professores e instrutores musicais baseada na metodologia própria do Instituto Musicel."
+    tone="peach"
+  >
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-primary">Quero informações das próximas turmas</a>
+      <a href="/curso-online" class="btn-outline">Ver Curso Online</a>
+    </div>
+  </PageHero>
+
+  <section class="py-16 lg:py-24">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="max-w-2xl">
+        <span class="eyebrow bg-musicel-mint text-musicel-teal">Edições realizadas</span>
+        <h2 class="mt-4 text-3xl font-bold text-musicel-ink">A Arte de Ensinar Encantando</h2>
+        <p class="mt-2.5 text-base text-musicel-slate">
+          Encontros presenciais já realizados em diversas cidades do Brasil levando a metodologia lúdica Musicel a educadores e instrutores.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {events.map((ev) => (
+          <article class="flex flex-col overflow-hidden rounded-3xl border border-musicel-border bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-card">
+            <div class="aspect-[16/10] overflow-hidden bg-musicel-mist">
+              {ev.image ? (
+                <img src={ev.image} alt={ev.title} loading="lazy" class="h-full w-full object-cover" />
+              ) : (
+                <div class="flex h-full items-center justify-center bg-musicel-mint text-musicel-teal text-xs font-semibold">Musicel</div>
+              )}
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-musicel-coral">
+                {formatDateBR(ev.startDate)}
+              </span>
+              <h3 class="mt-1.5 text-sm font-bold leading-snug text-musicel-ink">{ev.title}</h3>
+              <p class="mt-2 text-xs text-musicel-muted line-clamp-2">{ev.location}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-14 rounded-[2rem] bg-musicel-ink p-8 text-center text-white sm:p-12">
+        <h2 class="text-2xl font-bold sm:text-3xl">Quer levar o workshop para a sua cidade?</h2>
+        <p class="mx-auto mt-3 max-w-xl text-sm text-musicel-mint/85">
+          Entre em contato com nossa equipe para consultar datas disponíveis, ementa completa e inscrições em grupo.
+        </p>
+        <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-accent mt-6">
+          Solicitar proposta no WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

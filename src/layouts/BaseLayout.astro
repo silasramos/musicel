@@ -1,0 +1,419 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} | Escola de Música, Artes e Clínica em Paulínia e Hortolândia`,
+  description = SITE.description,
+  image = '/images/og-musicel.webp',
+  jsonLd,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, SITE.url);
+const ogImageURL = image.startsWith('http') ? image : new URL(image, SITE.url).toString();
+
+const baseSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicSchool',
+  name: SITE.name,
+  url: SITE.url,
+  logo: `${SITE.url}/images/logo-musicel.webp`,
+  image: `${SITE.url}/images/school-front.webp`,
+  description: SITE.description,
+  telephone: '+55-19-98194-4278',
+  email: SITE.email,
+  foundingDate: '1993',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. Brasília, 665',
+    addressLocality: 'Paulínia',
+    addressRegion: 'SP',
+    postalCode: '13140-344',
+    addressCountry: 'BR',
+  },
+  sameAs: [SITE.social.instagram, SITE.social.facebook, SITE.social.youtube],
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [baseSchema, ...jsonLd]
+    : [baseSchema, jsonLd]
+  : [baseSchema];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/webp" href="/images/logo-musicel.webp" />
+    <meta name="theme-color" content="#092F37" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Fontes oficiais: Poppins + Libre Baskerville -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {schemas.map((s) => (
+      <script type="application/ld+json" set:html={JSON.stringify(s)} />
+    ))}
+  </head>
+  <body class="min-h-screen flex flex-col bg-white text-musicel-ink antialiased">
+    <a
+      href="#conteudo-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-musicel-ink focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      Pular para o conteúdo principal
+    </a>
+
+    <Header />
+
+    <main id="conteudo-principal" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <CartDrawer />
+    <WhatsAppFloat />
+
+    <!-- Toast de feedback ao adicionar item ao carrinho -->
+    <div
+      id="cart-toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-24 left-1/2 z-[90] -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300"
+    >
+      <div class="flex items-center gap-3 rounded-full bg-musicel-ink px-5 py-3 text-sm font-medium text-white shadow-card">
+        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-musicel-cyan text-xs">✓</span>
+        <span id="cart-toast-text">Item adicionado ao carrinho</span>
+      </div>
+    </div>
+
+    <script is:inline define:vars={{ waNumber: SITE.whatsappNumber }}>
+      (function () {
+        const STORAGE_KEY = 'musicel_cart_v1';
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function readCart() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function writeCart(items) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          } catch {}
+          renderCart();
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+          const el = document.getElementById('cart-toast');
+          const txt = document.getElementById('cart-toast-text');
+          if (!el || !txt) return;
+          txt.textContent = msg;
+          el.classList.remove('opacity-0', 'translate-y-4');
+          el.classList.add('opacity-100', 'translate-y-0');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            el.classList.add('opacity-0', 'translate-y-4');
+            el.classList.remove('opacity-100', 'translate-y-0');
+          }, 2600);
+        }
+
+        function openDrawer() {
+          const overlay = document.getElementById('cart-overlay');
+          const drawer = document.getElementById('cart-drawer');
+          if (!overlay || !drawer) return;
+          overlay.classList.remove('pointer-events-none', 'opacity-0');
+          overlay.classList.add('opacity-100');
+          drawer.classList.remove('translate-x-full');
+          document.body.style.overflow = 'hidden';
+          renderCart();
+        }
+
+        function closeDrawer() {
+          const overlay = document.getElementById('cart-overlay');
+          const drawer = document.getElementById('cart-drawer');
+          if (!overlay || !drawer) return;
+          overlay.classList.add('pointer-events-none', 'opacity-0');
+          overlay.classList.remove('opacity-100');
+          drawer.classList.add('translate-x-full');
+          document.body.style.overflow = '';
+        }
+
+        function addItem(item) {
+          const cart = readCart();
+          const existing = cart.find((i) => i.slug === item.slug);
+          if (existing) {
+            existing.qty += item.qty || 1;
+          } else {
+            cart.push({
+              slug: item.slug,
+              name: item.name,
+              price: Number(item.price || 0),
+              regularPrice: Number(item.regularPrice || item.price || 0),
+              image: item.image || '',
+              productType: item.productType || 'digital',
+              qty: item.qty || 1,
+            });
+          }
+          writeCart(cart);
+          showToast(`"${item.name}" adicionado ao carrinho`);
+        }
+
+        function updateQty(slug, delta) {
+          const cart = readCart();
+          const idx = cart.findIndex((i) => i.slug === slug);
+          if (idx === -1) return;
+          cart[idx].qty += delta;
+          if (cart[idx].qty <= 0) cart.splice(idx, 1);
+          writeCart(cart);
+        }
+
+        function removeItem(slug) {
+          const cart = readCart().filter((i) => i.slug !== slug);
+          writeCart(cart);
+        }
+
+        function clearCart() {
+          writeCart([]);
+        }
+
+        function renderCart() {
+          const cart = readCart();
+          const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+          document.querySelectorAll('[data-cart-count]').forEach((el) => {
+            el.textContent = String(totalQty);
+            if (totalQty > 0) {
+              el.classList.remove('hidden');
+            } else {
+              el.classList.add('hidden');
+            }
+          });
+
+          const listEl = document.getElementById('cart-items-list');
+          const emptyEl = document.getElementById('cart-empty');
+          const footerEl = document.getElementById('cart-footer');
+          const subtotalEl = document.getElementById('cart-subtotal');
+          const savingsRow = document.getElementById('cart-savings-row');
+          const savingsEl = document.getElementById('cart-savings');
+          if (!listEl || !emptyEl || !footerEl) return;
+
+          if (cart.length === 0) {
+            emptyEl.classList.remove('hidden');
+            listEl.classList.add('hidden');
+            footerEl.classList.add('hidden');
+            listEl.innerHTML = '';
+            return;
+          }
+
+          emptyEl.classList.add('hidden');
+          listEl.classList.remove('hidden');
+          footerEl.classList.remove('hidden');
+
+          let subtotal = 0;
+          let regularTotal = 0;
+
+          listEl.innerHTML = cart
+            .map((item) => {
+              const line = item.price * item.qty;
+              const regLine = (item.regularPrice || item.price) * item.qty;
+              subtotal += line;
+              regularTotal += regLine;
+              const typeLabel = item.productType === 'physical' ? 'Impresso' : 'Digital (PDF)';
+              const priceLabel = item.price > 0 ? formatBRL(item.price) : 'Sob consulta';
+              return `
+                <li class="flex gap-3.5 rounded-2xl border border-musicel-border bg-white p-3 transition hover:border-musicel-aqua">
+                  <img src="${item.image}" alt="${item.name.replace(/"/g, '&quot;')}" class="h-18 w-18 shrink-0 rounded-xl bg-musicel-mist object-cover" loading="lazy" />
+                  <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <a href="/produto/${item.slug}" class="block truncate text-sm font-semibold text-musicel-ink hover:text-musicel-teal">${item.name}</a>
+                        <span class="mt-0.5 inline-block rounded-full bg-musicel-mint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-musicel-teal">${typeLabel}</span>
+                      </div>
+                      <button type="button" data-cart-remove="${item.slug}" aria-label="Remover ${item.name.replace(/"/g, '&quot;')}" class="rounded-lg p-1 text-musicel-muted transition hover:bg-musicel-peach-soft hover:text-musicel-coral">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="inline-flex items-center rounded-full border border-musicel-border bg-musicel-mist p-0.5">
+                        <button type="button" data-cart-dec="${item.slug}" aria-label="Diminuir quantidade" class="flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold text-musicel-ink hover:bg-white">−</button>
+                        <span class="min-w-6 text-center text-xs font-semibold">${item.qty}</span>
+                        <button type="button" data-cart-inc="${item.slug}" aria-label="Aumentar quantidade" class="flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold text-musicel-ink hover:bg-white">+</button>
+                      </div>
+                      <span class="text-sm font-bold text-musicel-ink">${item.price > 0 ? formatBRL(line) : priceLabel}</span>
+                    </div>
+                  </div>
+                </li>
+              `;
+            })
+            .join('');
+
+          const savings = regularTotal - subtotal;
+          if (subtotalEl) subtotalEl.textContent = formatBRL(subtotal);
+          if (savingsRow && savingsEl) {
+            if (savings > 0.01) {
+              savingsRow.classList.remove('hidden');
+              savingsEl.textContent = `-${formatBRL(savings)}`;
+            } else {
+              savingsRow.classList.add('hidden');
+            }
+          }
+        }
+
+        function checkoutWhatsApp() {
+          const cart = readCart();
+          if (cart.length === 0) return;
+          const nameInput = document.getElementById('cart-customer-name');
+          const noteInput = document.getElementById('cart-customer-note');
+          const customerName = nameInput ? nameInput.value.trim() : '';
+          const note = noteInput ? noteInput.value.trim() : '';
+
+          let total = 0;
+          const lines = cart.map((item, i) => {
+            const lineTotal = item.price * item.qty;
+            total += lineTotal;
+            const kind = item.productType === 'physical' ? 'Impresso' : 'Digital PDF';
+            const priceText = item.price > 0 ? `${formatBRL(lineTotal)} (${formatBRL(item.price)} un.)` : 'Sob consulta';
+            return `${i + 1}. *${item.name}* [${kind}] — Qtd: ${item.qty} — ${priceText}`;
+          });
+
+          const header = customerName
+            ? `Olá, Instituto Musicel! Sou *${customerName}* e gostaria de finalizar este pedido da loja:`
+            : 'Olá, Instituto Musicel! Gostaria de finalizar este pedido da loja:';
+
+          let msg = `${header}\n\n${lines.join('\n')}\n\n*Total estimado:* ${formatBRL(total)}`;
+          if (note) msg += `\n*Observações / Cidade:* ${note}`;
+          msg += '\n\nPode confirmar disponibilidade e forma de pagamento (PIX/cartão)?';
+
+          const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        // Delegação global de eventos
+        document.addEventListener('click', (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+
+          const addBtn = target.closest('[data-add-to-cart]');
+          if (addBtn) {
+            e.preventDefault();
+            const raw = addBtn.getAttribute('data-add-to-cart');
+            if (raw) {
+              try {
+                addItem(JSON.parse(raw));
+              } catch {}
+            }
+            return;
+          }
+
+          if (target.closest('[data-open-cart]')) {
+            e.preventDefault();
+            openDrawer();
+            return;
+          }
+
+          if (target.closest('[data-close-cart]')) {
+            e.preventDefault();
+            closeDrawer();
+            return;
+          }
+
+          const inc = target.closest('[data-cart-inc]');
+          if (inc) {
+            updateQty(inc.getAttribute('data-cart-inc'), 1);
+            return;
+          }
+
+          const dec = target.closest('[data-cart-dec]');
+          if (dec) {
+            updateQty(dec.getAttribute('data-cart-dec'), -1);
+            return;
+          }
+
+          const rem = target.closest('[data-cart-remove]');
+          if (rem) {
+            removeItem(rem.getAttribute('data-cart-remove'));
+            return;
+          }
+
+          if (target.closest('[data-cart-clear]')) {
+            clearCart();
+            return;
+          }
+
+          if (target.closest('[data-cart-checkout]')) {
+            checkoutWhatsApp();
+            return;
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeDrawer();
+        });
+
+        window.musicelCart = { addItem, openDrawer, closeDrawer, readCart, clearCart };
+        renderCart();
+
+        // Scroll reveal suave
+        const reveals = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window && reveals.length > 0) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+          );
+          reveals.forEach((el) => io.observe(el));
+        } else {
+          reveals.forEach((el) => el.classList.add('is-visible'));
+        }
+      })();
+    </script>
+  </body>
+</html>

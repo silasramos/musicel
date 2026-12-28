@@ -1,0 +1,97 @@
+<!-- Overlay e Gaveta do Carrinho (Checkout via WhatsApp) -->
+<div
+  id="cart-overlay"
+  data-close-cart
+  class="pointer-events-none fixed inset-0 z-[70] bg-musicel-ink/45 opacity-0 backdrop-blur-xs transition-opacity duration-300"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="cart-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Carrinho de compras"
+  class="fixed top-0 right-0 z-[80] flex h-full w-full max-w-md translate-x-full flex-col bg-musicel-mist shadow-2xl transition-transform duration-300 ease-out"
+>
+  <!-- Cabeçalho -->
+  <div class="flex items-center justify-between border-b border-musicel-border bg-white px-6 py-4">
+    <div class="flex items-center gap-2.5">
+      <h2 class="text-lg font-bold text-musicel-ink">Seu Pedido</h2>
+      <span
+        data-cart-count
+        class="hidden rounded-full bg-musicel-mint px-2.5 py-0.5 text-xs font-bold text-musicel-teal"
+      >
+        0
+      </span>
+    </div>
+    <button
+      type="button"
+      data-close-cart
+      aria-label="Fechar carrinho"
+      class="flex h-9 w-9 items-center justify-center rounded-full border border-musicel-border text-musicel-slate transition hover:bg-musicel-mint hover:text-musicel-ink cursor-pointer"
+    >
+      <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Corpo -->
+  <div class="flex-1 overflow-y-auto px-5 py-5">
+    <div id="cart-empty" class="flex h-full flex-col items-center justify-center py-12 text-center">
+      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-musicel-mint text-musicel-teal">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+      </div>
+      <h3 class="mt-4 text-base font-semibold text-musicel-ink">Seu carrinho está vazio</h3>
+      <p class="mt-1.5 max-w-xs text-sm text-musicel-muted">
+        Explore nossas apostilas, kits e jogos pedagógicos e monte seu pedido para finalizar direto pelo WhatsApp.
+      </p>
+      <a href="/loja" data-close-cart class="btn-primary mt-6">Explorar Loja</a>
+    </div>
+
+    <ul id="cart-items-list" class="hidden space-y-3"></ul>
+  </div>
+
+  <!-- Rodapé / Finalizar via WhatsApp -->
+  <div id="cart-footer" class="hidden border-t border-musicel-border bg-white px-6 py-5 shadow-[0_-10px_28px_-18px_rgba(9,47,55,0.2)]">
+    <div class="space-y-2.5">
+      <input
+        id="cart-customer-name"
+        type="text"
+        placeholder="Seu nome (opcional)"
+        class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-3.5 py-2.5 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+      />
+      <input
+        id="cart-customer-note"
+        type="text"
+        placeholder="Cidade / observações (opcional)"
+        class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-3.5 py-2.5 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+      />
+    </div>
+
+    <div class="mt-4 space-y-1.5 text-sm">
+      <div id="cart-savings-row" class="hidden flex items-center justify-between text-emerald-700">
+        <span>Economia promocional</span>
+        <span id="cart-savings" class="font-semibold">R$ 0,00</span>
+      </div>
+      <div class="flex items-center justify-between text-base font-bold text-musicel-ink">
+        <span>Total estimado</span>
+        <span id="cart-subtotal">R$ 0,00</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      data-cart-checkout
+      class="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#1F9E5A] px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#19864c] cursor-pointer"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.89 9.89 0 0 0-8.46 15.02L2 22l5.12-1.52A9.9 9.9 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.31-1.65-.61-2.9-1.26-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"/></svg>
+      Finalizar Pedido no WhatsApp
+    </button>
+
+    <div class="mt-2.5 flex items-center justify-between text-xs text-musicel-muted">
+      <span>Atendimento direto · Sem taxas extras</span>
+      <button type="button" data-cart-clear class="hover:text-musicel-coral hover:underline cursor-pointer">
+        Limpar
+      </button>
+    </div>
+  </div>
+</aside>

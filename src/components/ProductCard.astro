@@ -1,0 +1,121 @@
+---
+import { formatBRL } from '../data/site';
+
+interface Product {
+  slug: string;
+  name: string;
+  category: string;
+  productType: string;
+  price: number;
+  salePrice: number | null;
+  discountPercent: number;
+  ribbon?: string;
+  inStock: boolean;
+  tags: string[];
+  image: string;
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const currentPrice = product.salePrice ?? product.price;
+const isPhysical = product.productType === 'physical';
+const cartPayload = JSON.stringify({
+  slug: product.slug,
+  name: product.name,
+  price: currentPrice,
+  regularPrice: product.price,
+  image: product.image,
+  productType: product.productType,
+  qty: 1,
+});
+---
+
+<article
+  class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-musicel-border bg-white transition-all duration-300 hover:-translate-y-1.5 hover:border-musicel-aqua hover:shadow-card"
+  data-product-card
+  data-name={product.name.toLowerCase()}
+  data-category={product.category}
+  data-type={product.productType}
+  data-sale={product.salePrice ? 'true' : 'false'}
+  data-price={currentPrice}
+>
+  <a href={`/produto/${product.slug}`} class="relative block aspect-square overflow-hidden bg-musicel-mist">
+    <img
+      src={product.image}
+      alt={product.name}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+    />
+
+    <!-- Selos superiores -->
+    <div class="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+      {product.discountPercent > 0 && (
+        <span class="rounded-full bg-musicel-coral px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+          -{product.discountPercent}%
+        </span>
+      )}
+      {product.ribbon && (
+        <span class="rounded-full bg-musicel-ink px-2.5 py-1 text-[11px] font-semibold text-musicel-cream shadow-sm">
+          {product.ribbon}
+        </span>
+      )}
+    </div>
+
+    <span
+      class:list={[
+        'pointer-events-none absolute bottom-3 left-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider shadow-sm backdrop-blur-md',
+        isPhysical
+          ? 'bg-musicel-cream/95 text-amber-900'
+          : 'bg-musicel-ink/85 text-white',
+      ]}
+    >
+      {isPhysical ? 'Impresso' : 'Digital · PDF'}
+    </span>
+  </a>
+
+  <div class="flex flex-1 flex-col p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-musicel-cyan">
+      {product.category}
+    </p>
+    <h3 class="mt-1.5 text-[15px] font-semibold leading-snug text-musicel-ink line-clamp-2">
+      <a href={`/produto/${product.slug}`} class="transition hover:text-musicel-teal">
+        {product.name}
+      </a>
+    </h3>
+
+    <div class="mt-auto pt-4">
+      <div class="flex items-end justify-between gap-2">
+        <div>
+          {product.price > 0 ? (
+            <>
+              {product.salePrice && (
+                <p class="text-xs text-musicel-muted line-through">
+                  {formatBRL(product.price)}
+                </p>
+              )}
+              <p class="text-lg font-bold tracking-tight text-musicel-ink">
+                {formatBRL(currentPrice)}
+              </p>
+            </>
+          ) : (
+            <p class="text-sm font-semibold text-musicel-teal">Sob consulta</p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          data-add-to-cart={cartPayload}
+          aria-label={`Adicionar ${product.name} ao carrinho`}
+          class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-musicel-mint px-3.5 text-xs font-semibold text-musicel-ink transition-all hover:bg-musicel-ink hover:text-white cursor-pointer"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Adicionar
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

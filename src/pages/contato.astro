@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { SITE, buildWhatsAppUrl } from '../data/site';
+
+const wa = buildWhatsAppUrl('Olá! Vim pela página de contato do Instituto Musicel.');
+---
+
+<BaseLayout
+  title="Contato | Instituto Musicel"
+  description="Entre em contato com o Instituto Musicel em Paulínia (Av. Brasília, 665) e Hortolândia. WhatsApp (19) 98194-4278 e e-mail institutomusicel@gmail.com."
+>
+  <PageHero
+    eyebrow="Fale conosco"
+    title="Estamos prontos para"
+    italicWord="receber você"
+    description="Tem alguma dúvida sobre os cursos de Música, Clínica, Artes ou Materiais da Loja? Envie sua mensagem e retornaremos rapidamente."
+  />
+
+  <section class="py-16 lg:py-24">
+    <div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-12">
+      <!-- Canais e unidades -->
+      <div class="space-y-5 lg:col-span-5">
+        <div class="rounded-3xl border border-musicel-border bg-musicel-ink p-7 text-white shadow-card">
+          <h2 class="text-lg font-bold text-white">Atendimento direto</h2>
+          <div class="mt-5 space-y-4 text-sm">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-musicel-aqua">WhatsApp</p>
+              <a href={wa} target="_blank" rel="noopener noreferrer" class="mt-0.5 block text-lg font-bold text-musicel-peach hover:underline">
+                {SITE.whatsappDisplay}
+              </a>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wider text-musicel-aqua">E-mail</p>
+              <a href={`mailto:${SITE.email}`} class="mt-0.5 block font-medium text-white hover:text-musicel-peach">
+                {SITE.email}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {SITE.units.map((u) => (
+          <div class="rounded-3xl border border-musicel-border bg-white p-6 shadow-soft">
+            <h3 class="text-base font-bold text-musicel-ink">{u.name}</h3>
+            <p class="mt-1 text-sm text-musicel-slate">{u.address}</p>
+            <p class="text-sm text-musicel-muted">{u.city}{u.postalCode ? ` · CEP ${u.postalCode}` : ''}</p>
+            <a
+              href={u.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-musicel-teal hover:text-musicel-ink"
+            >
+              Ver localização / consultar →
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <!-- Formulário de contato -> WhatsApp -->
+      <div class="lg:col-span-7">
+        <form id="contact-form" class="space-y-5 rounded-[2rem] border border-musicel-border bg-musicel-mist/60 p-7 sm:p-10">
+          <div>
+            <h2 class="text-2xl font-bold text-musicel-ink">Envie uma mensagem</h2>
+            <p class="mt-1 text-sm text-musicel-slate">
+              Preencha os campos abaixo e sua mensagem será enviada diretamente para o nosso WhatsApp oficial.
+            </p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-name" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Nome completo</label>
+              <input id="c-name" name="name" type="text" required class="w-full rounded-xl border border-musicel-border bg-white px-4 py-3 text-sm focus:border-musicel-cyan focus:outline-none" placeholder="Seu nome" />
+            </div>
+            <div>
+              <label for="c-email" class="mb-1.5 block text-xs font-semibold text-musicel-slate">E-mail</label>
+              <input id="c-email" name="email" type="email" class="w-full rounded-xl border border-musicel-border bg-white px-4 py-3 text-sm focus:border-musicel-cyan focus:outline-none" placeholder="voce@exemplo.com" />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-phone" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Telefone / WhatsApp</label>
+              <input id="c-phone" name="phone" type="tel" required class="w-full rounded-xl border border-musicel-border bg-white px-4 py-3 text-sm focus:border-musicel-cyan focus:outline-none" placeholder="(19) 99999-9999" />
+            </div>
+            <div>
+              <label for="c-topic" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Assunto</label>
+              <select id="c-topic" name="topic" class="w-full rounded-xl border border-musicel-border bg-white px-4 py-3 text-sm focus:border-musicel-cyan focus:outline-none">
+                <option value="Cursos de Música">Cursos de Música</option>
+                <option value="Clínica Multidisciplinar">Clínica Multidisciplinar</option>
+                <option value="Formação para Educadores">Formação para Educadores</option>
+                <option value="Loja de Materiais Pedagógicos">Loja de Materiais Pedagógicos</option>
+                <option value="Outros assuntos">Outros assuntos</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="c-message" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Mensagem</label>
+            <textarea id="c-message" name="message" rows="4" required class="w-full rounded-xl border border-musicel-border bg-white px-4 py-3 text-sm focus:border-musicel-cyan focus:outline-none" placeholder="Conte como podemos ajudar..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary w-full py-3.5 sm:w-auto cursor-pointer">
+            Enviar mensagem pelo WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ waNumber: SITE.whatsappNumber }}>
+    document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const msg =
+        `Olá, Instituto Musicel! Vim pela página de contato.\n\n` +
+        `• *Nome:* ${fd.get('name')}\n` +
+        `• *WhatsApp:* ${fd.get('phone')}\n` +
+        (fd.get('email') ? `• *E-mail:* ${fd.get('email')}\n` : '') +
+        `• *Assunto:* ${fd.get('topic')}\n\n` +
+        `*Mensagem:*\n${fd.get('message')}`;
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    });
+  </script>
+</BaseLayout>

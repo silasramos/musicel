@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import youtubeVideos from '../data/youtube.json';
+import { SITE, buildWhatsAppUrl } from '../data/site';
+
+const wa = buildWhatsAppUrl('Olá! Gostaria de saber como acessar ou me inscrever nos cursos online do Instituto Musicel.');
+
+const featuredModules = [
+  {
+    title: 'Música na Educação Especial',
+    category: 'Educação Inclusiva',
+    duration: 'Aula completa',
+    image: '/images/course-online-1.webp',
+    description: 'Estratégias lúdicas e embasadas na neurociência para trabalhar música e desenvolvimento com alunos da educação especial.',
+  },
+  {
+    title: 'Aula 1 — A Arte de Ensinar Encantando',
+    category: 'Metodologia Musicel',
+    duration: '05:47',
+    image: '/images/course-online-2.webp',
+    description: 'Introdução aos pilares da metodologia lúdica e ao olhar individualizado para cada estudante.',
+  },
+  {
+    title: 'Atividade de associação das notas no teclado',
+    category: 'Prática Pedagógica',
+    duration: '13:51',
+    image: '/images/music-3.webp',
+    description: 'Demonstração prática de dinâmica visual e psicomotora para fixação das notas musicais.',
+  },
+];
+
+function formatDateBR(iso: string) {
+  if (!iso) return '';
+  try {
+    return new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch {
+    return iso;
+  }
+}
+---
+
+<BaseLayout
+  title="Curso Online & Canal YouTube | Instituto Musicel"
+  description="Aulas em vídeo, capacitação online e vídeos públicos recentes do canal oficial do Instituto Musicel (@celia0701)."
+>
+  <PageHero
+    eyebrow="Curso Online & YouTube"
+    title="Aprenda de onde estiver com a"
+    italicWord="metodologia Musicel"
+    description="Conteúdos gravados, vídeos públicos do nosso canal oficial e acesso à área de alunos para formação em educação musical, inclusão e recursos pedagógicos."
+    tone="deep"
+  >
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href={SITE.social.youtube} target="_blank" rel="noopener noreferrer" class="btn-accent">
+        Inscrever-se no YouTube (@celia0701)
+      </a>
+      <a href={SITE.externalMemberPortal} target="_blank" rel="noopener noreferrer" class="btn-outline-light">
+        Acessar Área do Aluno
+      </a>
+    </div>
+  </PageHero>
+
+  <!-- Vídeos públicos reais do YouTube (carregamento sob clique) -->
+  {youtubeVideos.length > 0 && (
+    <section class="py-16 lg:py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span class="eyebrow bg-musicel-peach-soft text-musicel-coral">Canal oficial · Público</span>
+            <h2 class="mt-3 text-3xl font-bold text-musicel-ink">Vídeos recentes do Instituto Musicel</h2>
+            <p class="mt-2 text-sm text-musicel-slate">
+              Clique em qualquer vídeo para reproduzir direto aqui, sem sair da página.
+            </p>
+          </div>
+          <a href={SITE.social.youtube} target="_blank" rel="noopener noreferrer" class="btn-outline shrink-0">
+            Ver canal completo →
+          </a>
+        </div>
+
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {youtubeVideos.slice(0, 6).map((v) => (
+            <article class="group overflow-hidden rounded-3xl border border-musicel-border bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-card">
+              <div
+                class="relative aspect-video overflow-hidden bg-musicel-ink"
+                data-yt-lite={v.id}
+                data-yt-title={v.title}
+              >
+                <button
+                  type="button"
+                  aria-label={`Reproduzir vídeo: ${v.title}`}
+                  class="relative block h-full w-full cursor-pointer"
+                >
+                  <img
+                    src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
+                    alt={v.title}
+                    loading="lazy"
+                    class="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                  />
+                  <span class="absolute inset-0 flex items-center justify-center bg-musicel-ink/25 transition group-hover:bg-musicel-ink/10">
+                    <span class="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-musicel-ink shadow-lg transition group-hover:scale-110 group-hover:bg-musicel-peach">
+                      <svg class="h-6 w-6 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                  </span>
+                </button>
+              </div>
+              <div class="p-5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-musicel-cyan">
+                  {formatDateBR(v.published)}
+                </p>
+                <h3 class="mt-1.5 text-sm font-bold leading-snug text-musicel-ink line-clamp-2">
+                  {v.title}
+                </h3>
+                <a
+                  href={`https://www.youtube.com/watch?v=${v.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-3 inline-block text-xs font-medium text-musicel-muted hover:text-musicel-teal"
+                >
+                  Abrir no YouTube ↗
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Módulos do curso online -->
+  <section class="bg-musicel-mist py-16 lg:py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="max-w-2xl">
+        <span class="eyebrow bg-white text-musicel-teal ring-1 ring-musicel-border">Portal de Alunos</span>
+        <h2 class="mt-3 text-3xl font-bold text-musicel-ink">Módulos em destaque</h2>
+      </div>
+
+      <div class="mt-8 grid gap-7 md:grid-cols-3">
+        {featuredModules.map((v) => (
+          <article class="overflow-hidden rounded-3xl border border-musicel-border bg-white shadow-soft">
+            <div class="relative aspect-video overflow-hidden bg-musicel-ink">
+              <img src={v.image} alt={v.title} loading="lazy" class="h-full w-full object-cover opacity-90" />
+              <span class="absolute right-3 bottom-3 rounded-full bg-musicel-ink/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                {v.duration}
+              </span>
+            </div>
+            <div class="p-6">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-musicel-cyan">{v.category}</p>
+              <h3 class="mt-1.5 text-lg font-bold text-musicel-ink">{v.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-musicel-slate">{v.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-12 flex flex-col items-center justify-between gap-6 rounded-[2rem] border border-musicel-border bg-white p-8 shadow-soft sm:flex-row">
+        <div>
+          <h3 class="text-xl font-bold text-musicel-ink">Já é aluno do portal antigo?</h3>
+          <p class="mt-1 text-sm text-musicel-slate">
+            Os vídeos privados e acessos de assinantes continuam disponíveis no portal oficial do curso online.
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-outline">Tirar dúvidas</a>
+          <a href={SITE.externalMemberPortal} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Área do Aluno →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-yt-lite]').forEach((box) => {
+      box.querySelector('button')?.addEventListener('click', () => {
+        const id = box.getAttribute('data-yt-lite');
+        const title = box.getAttribute('data-yt-title') || 'Vídeo Instituto Musicel';
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+        iframe.title = title;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.className = 'h-full w-full border-0';
+        box.innerHTML = '';
+        box.appendChild(iframe);
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { HISTORY_TIMELINE, METHODOLOGY_PILLARS, VALUES, buildWhatsAppUrl } from '../data/site';
+
+const wa = buildWhatsAppUrl('Olá! Gostaria de conhecer o Instituto Musicel pessoalmente.');
+---
+
+<BaseLayout
+  title="Nossa História | Instituto Musicel"
+  description="Conheça a trajetória do Instituto Musicel, fundado em 1993 em Ilha Solteira e referência em educação musical, artes e desenvolvimento humano em Paulínia e Hortolândia."
+>
+  <PageHero
+    eyebrow="Nossa História"
+    title="Mais de 30 anos acreditando na educação"
+    italicWord="pela arte"
+    description="Da Escola “Dream Music” (1993) ao Instituto Musicel em Paulínia e Hortolândia: uma trajetória guiada pela ciência, pelo afeto e pela ludicidade."
+  />
+
+  <section class="py-16 lg:py-24">
+    <div class="mx-auto grid max-w-7xl items-start gap-12 px-6 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-7">
+        <h2 class="text-2xl font-bold text-musicel-ink sm:text-3xl">
+          Todos os seus sonhos em um só lugar
+        </h2>
+        <p class="text-base leading-relaxed text-musicel-slate">
+          O maior instituto de artes de Paulínia traz uma proposta diferenciada. Pensando nos alunos interessados em seguir uma carreira nas artes — mas sem esquecer daqueles que não dispõem de muito tempo para estudo — disponibilizamos uma grande variedade de aulas complementares, permitindo que cada aluno crie seu próprio quadro de horários e cursos de acordo com seu interesse e disponibilidade.
+        </p>
+        <p class="text-base leading-relaxed text-musicel-slate">
+          Atualmente o Instituto Musicel, além de capacitar seus alunos através dos cursos livres, também oferece cursos profissionalizantes para Educadores, Professores e Instrutores por meio de metodologia própria, baseada na potencialização das funções neuronais, competências de habilidades e ensino/aprendizagem lúdico.
+        </p>
+        <p class="text-base leading-relaxed text-musicel-slate">
+          Nossa principal missão é identificar dificuldades e, com subsídios da ciência aliada às artes, atuar com ferramentas adequadas auxiliando nos quesitos de <strong class="text-musicel-ink">motricidade, cognição, emocional e social</strong> — promovendo o desenvolvimento da aprendizagem e o desenvolvimento global.
+        </p>
+
+        <div class="space-y-4 pt-4">
+          {HISTORY_TIMELINE.map((t) => (
+            <div class="flex gap-5 rounded-3xl border border-musicel-border bg-musicel-mist/60 p-6">
+              <div class="flex h-14 w-20 shrink-0 items-center justify-center rounded-2xl bg-musicel-ink text-lg font-bold text-musicel-peach">
+                {t.year}
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-musicel-cyan">{t.city}</p>
+                <h3 class="mt-0.5 text-lg font-bold text-musicel-ink">{t.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-musicel-slate">{t.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="space-y-5 lg:col-span-5">
+        <div class="overflow-hidden rounded-[2rem] border-4 border-white shadow-card">
+          <img src="/images/school-front.webp" alt="Instituto Musicel em Paulínia" class="aspect-[4/3] w-full object-cover" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <img src="/images/about-2.webp" alt="Atividades artísticas no Musicel" class="aspect-square w-full rounded-2xl object-cover shadow-soft" loading="lazy" />
+          <img src="/images/about-3.webp" alt="Vivência musical em grupo" class="aspect-square w-full rounded-2xl object-cover shadow-soft" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Missão, Visão e Valores -->
+  <section class="bg-musicel-mist py-16 lg:py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="rounded-3xl border border-musicel-border bg-white p-8 shadow-soft">
+          <span class="eyebrow bg-musicel-mint text-musicel-teal">Missão</span>
+          <p class="mt-4 text-sm leading-relaxed text-musicel-slate">
+            Proporcionar educação, desenvolvimento humano e artístico e entretenimento através da excelência na prestação de serviços na área artística.
+          </p>
+        </div>
+        <div class="rounded-3xl border border-musicel-border bg-white p-8 shadow-soft">
+          <span class="eyebrow bg-musicel-peach-soft text-musicel-coral">Visão</span>
+          <p class="mt-4 text-sm leading-relaxed text-musicel-slate">
+            Disseminar cultura e conteúdo inovador, contribuindo na formação e desenvolvimento de músicos e profissionais renomados em toda cidade de Paulínia e Região Metropolitana de Campinas.
+          </p>
+        </div>
+        <div class="rounded-3xl border border-musicel-border bg-white p-8 shadow-soft">
+          <span class="eyebrow bg-musicel-cream text-amber-900">Valores</span>
+          <ul class="mt-4 space-y-2 text-sm text-musicel-slate">
+            {VALUES.map((v) => (
+              <li class="flex items-center gap-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-musicel-cyan"></span>
+                <span>{v}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {METHODOLOGY_PILLARS.map((p) => (
+          <div class:list={['rounded-3xl p-6', p.bg]}>
+            <span class:list={['font-serif text-2xl font-bold', p.accent]}>{p.number}</span>
+            <h3 class="mt-3 text-base font-bold text-musicel-ink">{p.title}</h3>
+            <p class="mt-2 text-xs leading-relaxed text-musicel-slate">{p.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-12 text-center">
+        <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-primary">Agendar uma visita</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

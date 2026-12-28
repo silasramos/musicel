@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "campina-grande-pb-a-arte-de-ensinar-encantando-i-e-ii",
+    "title": "Campina Grande/PB - A Arte de Ensinar Encantando I e II",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as) \"A Arte de Ensinar Encantando 1 e 2 - Musicel\"",
+    "startDate": "2020-03-29T08:00:00+03:00",
+    "location": "Endereço, a ser determinado.",
+    "image": "/images/events/a7803e_10bac7b13a9b4d6da80019b6995856b0_mv2.webp"
+  },
+  {
+    "slug": "igarapava-sp-a-arte-de-ensinar-encantando-2",
+    "title": "Igarapava/SP - A Arte de Ensinar Encantando 2",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as)\n\"A Arte de Ensinar Encantando 2 - Musicel\"",
+    "startDate": "2020-01-26T08:00:02+02:00",
+    "location": "E.M. Dr. Nicolau Saad",
+    "image": "/images/events/a7803e_c709b233f4c44a0db26a440143329e34_mv2.webp"
+  },
+  {
+    "slug": "campinas-a-arte-de-ensinar-encantando-i",
+    "title": "CAMPINAS - A Arte de Ensinar Encantando I",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as) \"A Arte de Ensinar Encantando 1 - Musicel\"",
+    "startDate": "2020-01-18T08:00:00+02:00",
+    "location": "Chácara",
+    "image": "/images/events/a7803e_327d25ccc1e44635b092a8e0b439bf2c_mv2.webp"
+  },
+  {
+    "slug": "santo-andre-sp-a-arte-de-ensinar-encantando-i",
+    "title": "Santo André/SP - A Arte de Ensinar Encantando I",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as) \"A Arte de Ensinar Encantando 1 - Musicel\"",
+    "startDate": "2019-12-08T09:00:00+02:00",
+    "location": "Academia de Música - Progresso Musical",
+    "image": "/images/events/a7803e_24de1ec0ba18418ca4792cb1d3a738af_mv2.webp"
+  },
+  {
+    "slug": "peruibe-sp-a-arte-de-ensinar-encantando-iii",
+    "title": "Peruíbe / SP - A Arte de Ensinar Encantando III",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as) , curso Psicomotricidade e Música.",
+    "startDate": "2019-11-24T09:00:00+02:00",
+    "location": "Av. Luciano de Bona,  1753 - Jardim Peruíbe",
+    "image": "/images/events/a7803e_8b098f778d9744cd8f95594ceead7e10_mv2.webp"
+  },
+  {
+    "slug": "varzea-grande-mt-a-arte-de-ensinar-encantando-i-e-ii",
+    "title": "Várzea Grande/MT - A Arte de Ensinar Encantando I e II",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as) \"A Arte de Ensinar Encantando 1 e 2 - Musicel\"",
+    "startDate": "2019-10-26T08:00:02+03:00",
+    "location": "Ee Ernandy Maurício Baracat De Arruda",
+    "image": "/images/events/a7803e_f68b315d53be4c3c9785fc059de0be55_mv2.webp"
+  },
+  {
+    "slug": "igarapava-sp-a-arte-de-ensinar-encantando-i",
+    "title": "Igarapava/SP - A Arte de Ensinar Encantando I",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as)\n\"A Arte de Ensinar Encantando 1 - Musicel\"",
+    "startDate": "2019-10-20T09:00:02+03:00",
+    "location": "E.M. Dr. Nicolau Saad",
+    "image": "/images/events/a7803e_4010b574edb543b6ab5a53f33e13c525_mv2.webp"
+  },
+  {
+    "slug": "franca-sp-a-arte-de-ensinar-encantando-ii",
+    "title": "Franca/SP - A Arte de Ensinar Encantando II",
+    "description": "Capacitação para Instrutores(as), Educadores(as) e Professores(as) \"A Arte de Ensinar Encantando 2 - Musicel\"",
+    "startDate": "2019-08-31T09:00:02+03:00",
+    "location": "Franca - Endereço à definir.",
+    "image": "/images/events/a7803e_5fe6bf5e7a9d455a9f674a2f1941a324_mv2.webp"
+  }
+]

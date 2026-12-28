@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { CLINIC_SPECIALTIES, buildWhatsAppUrl } from '../data/site';
+
+const wa = buildWhatsAppUrl('Olá! Gostaria de agendar uma avaliação na Clínica Multidisciplinar do Instituto Musicel.');
+const toneClass: Record<string, string> = {
+  mint: 'bg-musicel-mint border-musicel-aqua/40',
+  peach: 'bg-musicel-peach-soft border-musicel-peach',
+  cream: 'bg-musicel-cream-soft border-musicel-cream',
+  lavender: 'bg-musicel-lavender-soft border-musicel-lavender',
+};
+---
+
+<BaseLayout
+  title="Clínica Multidisciplinar | Instituto Musicel"
+  description="Neuropsicopedagogia, Psicomotricidade, Fonoaudiologia e Psicologia integradas ao desenvolvimento da aprendizagem em Paulínia e Hortolândia."
+>
+  <PageHero
+    eyebrow="Clínica de Desenvolvimento"
+    title="Cuidado multidisciplinar para"
+    italicWord="aprender melhor"
+    description="O serviço de atendimento acontece através de acompanhamento e intervenção a nível da dificuldade de aprendizagem — tanto para indivíduos com transtornos ligados à aprendizagem quanto para quem deseja potencializar sua capacidade."
+    tone="deep"
+  >
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-accent">Agendamento Online</a>
+      <a href="/contato" class="btn-outline-light">Falar com a unidade</a>
+    </div>
+  </PageHero>
+
+  <section class="py-16 lg:py-24">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="grid gap-6 md:grid-cols-2">
+        {CLINIC_SPECIALTIES.map((sp) => (
+          <article class:list={['rounded-[2rem] border p-8 transition hover:-translate-y-1 hover:shadow-soft', toneClass[sp.color]]}>
+            <p class="text-xs font-semibold uppercase tracking-[0.1em] text-musicel-teal">{sp.subtitle}</p>
+            <h2 class="mt-2 text-2xl font-bold text-musicel-ink">{sp.title}</h2>
+            <p class="mt-3 text-sm leading-relaxed text-musicel-slate">{sp.description}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-16 grid items-center gap-10 rounded-[2rem] border border-musicel-border bg-musicel-mist p-7 sm:p-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <h2 class="text-2xl font-bold text-musicel-ink sm:text-3xl">
+            Atendimento integrado com a arte e a ciência
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-musicel-slate">
+            Cada plano terapêutico e pedagógico considera o ser humano de forma global — motricidade, cognição, linguagem, emoção e interação social — criando vínculos positivos com o aprender.
+          </p>
+          <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-primary mt-6">
+            Solicitar avaliação pelo WhatsApp
+          </a>
+        </div>
+        <div class="grid grid-cols-2 gap-4 lg:col-span-6">
+          <img src="/images/clinic-2.webp" alt="Neuropsicopedagogia Clínica" class="w-full rounded-2xl bg-white object-cover shadow-soft" loading="lazy" />
+          <img src="/images/clinic-3.webp" alt="Fonoaudiologia no Instituto Musicel" class="w-full rounded-2xl bg-white object-cover shadow-soft" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

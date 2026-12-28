@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { buildWhatsAppUrl } from '../data/site';
+
+const wa = buildWhatsAppUrl('Olá! Gostaria de informações sobre as aulas de Desenho do Instituto Musicel.');
+---
+
+<BaseLayout
+  title="Desenho & Artes Visuais | Instituto Musicel"
+  description="Desenvolva criatividade, percepção visual e coordenação motora fina com as aulas de desenho do Instituto Musicel."
+>
+  <PageHero
+    eyebrow="Artes Visuais"
+    title="Desenho e expansão da"
+    italicWord="criatividade"
+    description="Um espaço acolhedor para explorar traços, formas, cores e imaginação — fortalecendo foco, percepção visual e coordenação motora fina."
+    tone="peach"
+  >
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn-primary">Consultar turmas e horários</a>
+      <a href="/academia-musical" class="btn-outline">Ver aulas de Música</a>
+    </div>
+  </PageHero>
+
+  <section class="py-16 lg:py-24">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <img src="/images/about-2.webp" alt="Atividades criativas no Instituto Musicel" class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card" />
+      </div>
+      <div class="space-y-4 lg:col-span-6">
+        <h2 class="text-2xl font-bold text-musicel-ink sm:text-3xl">Criatividade em cada detalhe</h2>
+        <p class="text-sm leading-relaxed text-musicel-slate">
+          No Instituto Musicel, o desenho atua como aula complementar valiosa para crianças, jovens e adultos que desejam exercitar expressão artística, concentração e coordenação motora de forma leve e prazerosa.
+        </p>
+        <ul class="space-y-2.5 pt-2 text-sm text-musicel-ink">
+          <li class="flex items-center gap-2.5"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-musicel-peach-soft text-xs font-bold text-musicel-coral">✓</span> Estímulo à percepção visual e espacial</li>
+          <li class="flex items-center gap-2.5"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-musicel-peach-soft text-xs font-bold text-musicel-coral">✓</span> Desenvolvimento da coordenação motora fina</li>
+          <li class="flex items-center gap-2.5"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-musicel-peach-soft text-xs font-bold text-musicel-coral">✓</span> Aulas adaptadas ao ritmo de cada aluno</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

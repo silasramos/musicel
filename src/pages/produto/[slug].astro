@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import products from '../../data/products.json';
+import { SITE, buildWhatsAppUrl, formatBRL } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const currentPrice = product.salePrice ?? product.price;
+const isPhysical = product.productType === 'physical';
+const gallery = product.images?.length ? product.images : [product.image];
+
+const related = products
+  .filter((p) => p.slug !== product.slug && p.category === product.category)
+  .slice(0, 4);
+
+const directWa = buildWhatsAppUrl(
+  `Olá, Instituto Musicel! Tenho interesse no material:\n*${product.name}* (${isPhysical ? 'Impresso' : 'Digital PDF'})\nValor: ${currentPrice > 0 ? formatBRL(currentPrice) : 'Sob consulta'}\n\nPode me informar disponibilidade e como comprar?`
+);
+
+const cartPayload = JSON.stringify({
+  slug: product.slug,
+  name: product.name,
+  price: currentPrice,
+  regularPrice: product.price,
+  image: product.image,
+  productType: product.productType,
+  qty: 1,
+});
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  image: gallery,
+  description: product.description,
+  brand: { '@type': 'Brand', name: SITE.name },
+  offers: {
+    '@type': 'Offer',
+    url: `${SITE.url}/produto/${product.slug}`,
+    priceCurrency: 'BRL',
+    price: currentPrice.toFixed(2),
+    availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+  },
+};
+---
+
+<BaseLayout
+  title={`${product.name} | Loja Instituto Musicel`}
+  description={product.description}
+  image={product.image}
+  jsonLd={productSchema}
+>
+  <section class="border-b border-musicel-border bg-musicel-mist/60 py-4">
+    <div class="mx-auto flex max-w-7xl items-center gap-2 px-6 text-xs text-musicel-muted">
+      <a href="/" class="hover:text-musicel-teal">Início</a>
+      <span>/</span>
+      <a href="/loja" class="hover:text-musicel-teal">Loja</a>
+      <span>/</span>
+      <span class="truncate font-medium text-musicel-ink">{product.name}</span>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-12">
+      <!-- Galeria -->
+      <div class="lg:col-span-6">
+        <div class="overflow-hidden rounded-[2rem] border border-musicel-border bg-musicel-mist shadow-soft">
+          <img
+            id="main-product-img"
+            src={gallery[0]}
+            alt={product.name}
+            class="aspect-square w-full object-cover"
+          />
+        </div>
+
+        {gallery.length > 1 && (
+          <div class="mt-4 flex gap-3 overflow-x-auto pb-1">
+            {gallery.map((imgUrl, idx) => (
+              <button
+                type="button"
+                data-gallery-thumb={imgUrl}
+                aria-label={`Ver imagem ${idx + 1}`}
+                class:list={[
+                  'h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 bg-musicel-mist transition cursor-pointer',
+                  idx === 0 ? 'border-musicel-teal' : 'border-transparent hover:border-musicel-aqua',
+                ]}
+              >
+                <img src={imgUrl} alt="" class="h-full w-full object-cover" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Detalhes -->
+      <div class="flex flex-col justify-center lg:col-span-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="eyebrow bg-musicel-mint text-musicel-teal">{product.category}</span>
+          <span class:list={['eyebrow', isPhysical ? 'bg-musicel-cream text-amber-900' : 'bg-musicel-ink text-white']}>
+            {isPhysical ? 'Impresso' : 'Digital · PDF'}
+          </span>
+          {product.discountPercent > 0 && (
+            <span class="eyebrow bg-musicel-coral text-white">-{product.discountPercent}% OFF</span>
+          )}
+        </div>
+
+        <h1 class="mt-5 text-3xl font-bold leading-tight text-musicel-ink sm:text-4xl">
+          {product.name}
+        </h1>
+
+        <div class="mt-6 flex items-baseline gap-3">
+          {product.price > 0 ? (
+            <>
+              <span class="text-4xl font-bold tracking-tight text-musicel-ink">
+                {formatBRL(currentPrice)}
+              </span>
+              {product.salePrice && (
+                <span class="text-lg text-musicel-muted line-through">
+                  {formatBRL(product.price)}
+                </span>
+              )}
+            </>
+          ) : (
+            <span class="text-2xl font-bold text-musicel-teal">Valor sob consulta</span>
+          )}
+        </div>
+
+        <p class="mt-5 whitespace-pre-line text-base leading-relaxed text-musicel-slate">
+          {product.description}
+        </p>
+
+        {product.tags?.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {product.tags.map((tag) => (
+              <span class="rounded-full border border-musicel-border bg-white px-3 py-1 text-xs font-medium text-musicel-slate">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <!-- Ações -->
+        <div class="mt-8 flex flex-wrap gap-3.5">
+          <button
+            type="button"
+            data-add-to-cart={cartPayload}
+            class="btn-primary flex-1 sm:flex-none sm:px-8 cursor-pointer"
+          >
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            Adicionar ao Carrinho
+          </button>
+
+          <a
+            href={directWa}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#1F9E5A] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#19864c] sm:flex-none"
+          >
+            Comprar no WhatsApp
+          </a>
+        </div>
+
+        <div class="mt-8 grid gap-3 rounded-3xl border border-musicel-border bg-musicel-mist/70 p-5 text-xs text-musicel-slate sm:grid-cols-2">
+          <div class="flex items-start gap-2.5">
+            <span class="text-base text-musicel-teal">✓</span>
+            <span>Pedido direto pelo WhatsApp, sem taxas intermediárias.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-base text-musicel-teal">✓</span>
+            <span>
+              {isPhysical
+                ? 'Envio ou retirada em Paulínia. Consulte frete.'
+                : 'Material em PDF pronto para imprimir e aplicar.'}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <div class="mx-auto mt-20 max-w-7xl px-6">
+        <div class="flex items-end justify-between gap-4">
+          <h2 class="text-2xl font-bold text-musicel-ink">Você também pode gostar</h2>
+          <a href="/loja" class="text-sm font-semibold text-musicel-teal hover:underline">Ver todos →</a>
+        </div>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {related.map((p) => (
+            <ProductCard product={p} />
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <script is:inline>
+    (function () {
+      const mainImg = document.getElementById('main-product-img');
+      const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
+      if (!mainImg || thumbs.length === 0) return;
+      thumbs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const url = btn.getAttribute('data-gallery-thumb');
+          if (url) mainImg.src = url;
+          thumbs.forEach((b) => {
+            b.classList.toggle('border-musicel-teal', b === btn);
+            b.classList.toggle('border-transparent', b !== btn);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

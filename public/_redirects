@@ -1,0 +1,3 @@
+# Redireciona rota duplicada do site antigo (Wix)
+/teatro-1 /teatro 301
+/teatro-1/ /teatro 301

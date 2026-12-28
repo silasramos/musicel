@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ProductCard from '../components/ProductCard.astro';
+import products from '../data/products.json';
+
+const categories = ['Todos', ...Array.from(new Set(products.map((p) => p.category)))];
+const saleCount = products.filter((p) => p.salePrice).length;
+const digitalCount = products.filter((p) => p.productType === 'digital').length;
+const physicalCount = products.filter((p) => p.productType === 'physical').length;
+---
+
+<BaseLayout
+  title="Loja Pedagógica | Apostilas, Kits e Jogos | Instituto Musicel"
+  description="Catálogo completo com 72 materiais pedagógicos do Instituto Musicel: apostilas, kits musicais, jogos em PDF e impressos. Monte seu carrinho e finalize direto no WhatsApp."
+>
+  <PageHero
+    eyebrow="Loja Pedagógica · Checkout via WhatsApp"
+    title="Materiais lúdicos criados para"
+    italicWord="encantar suas aulas"
+    description="Navegue pelos 72 recursos didáticos próprios do Instituto Musicel. Adicione ao carrinho e envie seu pedido pronto pelo WhatsApp — sem taxas extras."
+    tone="cream"
+  >
+    <div class="mt-6 flex flex-wrap gap-3 text-xs font-semibold">
+      <span class="rounded-full bg-white px-3.5 py-1.5 text-musicel-ink ring-1 ring-musicel-border">
+        {products.length} materiais
+      </span>
+      <span class="rounded-full bg-musicel-peach-soft px-3.5 py-1.5 text-musicel-coral">
+        {saleCount} em oferta
+      </span>
+      <span class="rounded-full bg-musicel-mint px-3.5 py-1.5 text-musicel-teal">
+        {digitalCount} digitais (PDF) · {physicalCount} impressos
+      </span>
+    </div>
+  </PageHero>
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-6">
+      <!-- Barra de busca e filtros -->
+      <div class="rounded-3xl border border-musicel-border bg-musicel-mist/70 p-4 shadow-soft sm:p-5">
+        <div class="grid gap-3 md:grid-cols-12">
+          <div class="relative md:col-span-6">
+            <svg class="pointer-events-none absolute top-1/2 left-4 h-4.5 w-4.5 -translate-y-1/2 text-musicel-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              id="store-search"
+              type="search"
+              placeholder="Buscar apostila, jogo, kit, órgão, piano, MTS..."
+              class="w-full rounded-2xl border border-musicel-border bg-white py-3 pl-11 pr-4 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:outline-none"
+            />
+          </div>
+
+          <div class="md:col-span-3">
+            <select
+              id="store-type"
+              aria-label="Filtrar por formato"
+              class="w-full rounded-2xl border border-musicel-border bg-white px-4 py-3 text-sm text-musicel-ink focus:border-musicel-cyan focus:outline-none"
+            >
+              <option value="all">Todos os formatos</option>
+              <option value="digital">Somente Digital (PDF)</option>
+              <option value="physical">Somente Impresso</option>
+              <option value="sale">Somente em Oferta</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <select
+              id="store-sort"
+              aria-label="Ordenar produtos"
+              class="w-full rounded-2xl border border-musicel-border bg-white px-4 py-3 text-sm text-musicel-ink focus:border-musicel-cyan focus:outline-none"
+            >
+              <option value="featured">Destaques</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+              <option value="name-asc">Nome (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Categorias -->
+        <div class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              data-category-btn={cat}
+              class:list={[
+                'shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer',
+                idx === 0
+                  ? 'bg-musicel-ink text-white'
+                  : 'bg-white text-musicel-slate ring-1 ring-musicel-border hover:bg-musicel-mint hover:text-musicel-teal',
+              ]}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Status e botão abrir carrinho -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-musicel-slate">
+          Exibindo <strong id="store-count" class="text-musicel-ink">{products.length}</strong> de {products.length} materiais
+        </p>
+        <button type="button" data-open-cart class="btn-outline py-2 text-xs cursor-pointer">
+          Ver meu carrinho
+          <span data-cart-count class="hidden rounded-full bg-musicel-coral px-2 py-0.5 text-[10px] font-bold text-white">0</span>
+        </button>
+      </div>
+
+      <!-- Grid de produtos -->
+      <div id="store-grid" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {products.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+
+      <div id="store-empty" class="hidden rounded-3xl border border-dashed border-musicel-border bg-musicel-mist/60 px-6 py-16 text-center">
+        <h2 class="text-lg font-bold text-musicel-ink">Nenhum material encontrado</h2>
+        <p class="mt-1.5 text-sm text-musicel-muted">
+          Tente buscar por outro termo ou limpe os filtros para ver todo o catálogo.
+        </p>
+        <button type="button" id="store-reset" class="btn-primary mt-5 cursor-pointer">Limpar filtros</button>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const searchEl = document.getElementById('store-search');
+      const typeEl = document.getElementById('store-type');
+      const sortEl = document.getElementById('store-sort');
+      const gridEl = document.getElementById('store-grid');
+      const countEl = document.getElementById('store-count');
+      const emptyEl = document.getElementById('store-empty');
+      const resetEl = document.getElementById('store-reset');
+      const catBtns = Array.from(document.querySelectorAll('[data-category-btn]'));
+      if (!gridEl) return;
+
+      const cards = Array.from(gridEl.querySelectorAll('[data-product-card]'));
+      const originalOrder = new Map(cards.map((c, i) => [c, i]));
+      let activeCat = 'Todos';
+
+      function normalize(s) {
+        return String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function applyFilters() {
+        const q = normalize(searchEl?.value || '');
+        const typeFilter = typeEl?.value || 'all';
+        const sort = sortEl?.value || 'featured';
+
+        const visible = [];
+        cards.forEach((card) => {
+          const name = normalize(card.getAttribute('data-name'));
+          const cat = card.getAttribute('data-category') || '';
+          const type = card.getAttribute('data-type') || '';
+          const isSale = card.getAttribute('data-sale') === 'true';
+
+          let ok = true;
+          if (q && !name.includes(q) && !normalize(cat).includes(q)) ok = false;
+          if (activeCat !== 'Todos' && cat !== activeCat) ok = false;
+          if (typeFilter === 'digital' && type !== 'digital') ok = false;
+          if (typeFilter === 'physical' && type !== 'physical') ok = false;
+          if (typeFilter === 'sale' && !isSale) ok = false;
+
+          card.classList.toggle('hidden', !ok);
+          if (ok) visible.push(card);
+        });
+
+        visible.sort((a, b) => {
+          if (sort === 'price-asc') {
+            return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+          }
+          if (sort === 'price-desc') {
+            return Number(b.getAttribute('data-price')) - Number(a.getAttribute('data-price'));
+          }
+          if (sort === 'name-asc') {
+            return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '', 'pt-BR');
+          }
+          return (originalOrder.get(a) || 0) - (originalOrder.get(b) || 0);
+        });
+
+        visible.forEach((c) => gridEl.appendChild(c));
+        if (countEl) countEl.textContent = String(visible.length);
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible.length > 0);
+      }
+
+      catBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.getAttribute('data-category-btn') || 'Todos';
+          catBtns.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer bg-musicel-ink text-white'
+              : 'shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer bg-white text-musicel-slate ring-1 ring-musicel-border hover:bg-musicel-mint hover:text-musicel-teal';
+          });
+          applyFilters();
+        });
+      });
+
+      searchEl?.addEventListener('input', applyFilters);
+      typeEl?.addEventListener('change', applyFilters);
+      sortEl?.addEventListener('change', applyFilters);
+      resetEl?.addEventListener('click', () => {
+        if (searchEl) searchEl.value = '';
+        if (typeEl) typeEl.value = 'all';
+        if (sortEl) sortEl.value = 'featured';
+        catBtns[0]?.click();
+      });
+    })();
+  </script>
+</BaseLayout>

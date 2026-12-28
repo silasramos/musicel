@@ -1,0 +1,49 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  italicWord?: string;
+  description: string;
+  tone?: 'mint' | 'peach' | 'cream' | 'deep';
+}
+
+const { eyebrow, title, italicWord, description, tone = 'mint' } = Astro.props;
+const isDark = tone === 'deep';
+const eyebrowMap = {
+  mint: 'bg-white text-musicel-teal ring-1 ring-musicel-border',
+  peach: 'bg-musicel-peach-soft text-musicel-coral',
+  cream: 'bg-musicel-cream text-amber-900',
+  deep: 'bg-white/12 text-musicel-peach ring-1 ring-white/15',
+};
+---
+
+<section
+  class:list={[
+    'relative overflow-hidden border-b py-16 lg:py-20',
+    isDark
+      ? 'border-white/10 bg-musicel-deep text-white'
+      : 'border-musicel-border/80 bg-gradient-to-b from-musicel-mist to-white text-musicel-ink',
+  ]}
+>
+  <div class:list={['pointer-events-none absolute inset-0', isDark ? 'bg-staff-dark opacity-50' : 'bg-staff-pattern opacity-60']}></div>
+  <div class:list={['pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full blur-3xl', isDark ? 'bg-musicel-cyan/25' : 'bg-musicel-aqua/25']}></div>
+  <div class:list={['pointer-events-none absolute -bottom-24 left-0 h-64 w-64 rounded-full blur-3xl', isDark ? 'bg-musicel-peach/15' : 'bg-musicel-peach/30']}></div>
+
+  <div class="relative mx-auto max-w-7xl px-6">
+    <div class="max-w-3xl">
+      <span class:list={['eyebrow', eyebrowMap[tone]]}>{eyebrow}</span>
+      <h1 class:list={['mt-5 text-3xl font-bold leading-tight sm:text-5xl', isDark ? 'text-white' : 'text-musicel-ink']}>
+        {title}{' '}
+        {italicWord && (
+          <span class:list={['font-serif font-normal italic', isDark ? 'text-musicel-peach' : 'text-musicel-teal']}>
+            {italicWord}
+          </span>
+        )}
+      </h1>
+      <p class:list={['mt-4 text-base leading-relaxed sm:text-lg', isDark ? 'text-musicel-mint/85' : 'text-musicel-slate']}>
+        {description}
+      </p>
+      <slot />
+    </div>
+  </div>
+</section>
