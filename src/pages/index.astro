@@ -71,8 +71,9 @@ const colorBadge: Record<string, string> = {
               <img
                 src={slide.src}
                 alt={slide.alt}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                decoding="async"
+                loading="eager"
+                fetchpriority={idx === 0 ? 'high' : 'auto'}
+                decoding="sync"
                 class:list={['h-full w-full object-cover', slide.position]}
               />
             </div>
@@ -82,8 +83,8 @@ const colorBadge: Record<string, string> = {
             <img
               src={heroSlides[0].src}
               alt=""
-              loading="lazy"
-              decoding="async"
+              loading="eager"
+              decoding="sync"
               class:list={['h-full w-full object-cover', heroSlides[0].position]}
             />
           </div>
