@@ -24,18 +24,15 @@ const clinicWa = buildWhatsAppUrl(
 const heroSlides = [
   {
     src: '/images/hero-1.webp',
-    alt: 'Alunos e atividades musicais no Instituto Musicel',
-    caption: 'Aulas presenciais e online em Paulínia e Hortolândia',
+    alt: 'A Arte nos Conecta — Instituto Musicel',
   },
   {
     src: '/images/hero-2.webp',
-    alt: 'Vivência musical lúdica no Instituto Musicel',
-    caption: 'Metodologia própria unindo ciência, ludicidade e arte',
+    alt: 'A Arte nos Liberta — Instituto Musicel',
   },
   {
     src: '/images/hero-3.webp',
-    alt: 'Formação artística e musical para todas as idades',
-    caption: 'Do primeiro contato musical à capacitação profissional',
+    alt: 'Musicalização Infantil — Instituto Musicel',
   },
 ];
 
@@ -48,144 +45,125 @@ const colorBadge: Record<string, string> = {
 ---
 
 <BaseLayout>
-  <!-- 1. HERO EDITORIAL MODERNIZADO -->
+  <!-- 1. HERO COM CARROSSEL EM LARGURA TOTAL + BLOCO EDITORIAL ABAIXO -->
   <section class="relative overflow-hidden bg-gradient-to-b from-musicel-mist via-white to-white">
-    <div class="bg-staff-pattern pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-70"></div>
-    <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-musicel-peach/35 blur-3xl"></div>
-    <div class="pointer-events-none absolute top-16 -right-24 h-96 w-96 rounded-full bg-musicel-aqua/25 blur-3xl"></div>
-    <div class="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-musicel-cream/60 blur-3xl"></div>
+    <div class="bg-staff-pattern pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-60"></div>
+    <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-musicel-peach/30 blur-3xl"></div>
+    <div class="pointer-events-none absolute top-24 -right-24 h-96 w-96 rounded-full bg-musicel-aqua/20 blur-3xl"></div>
 
-    <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-12 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-16">
-      <!-- Texto principal -->
-      <div class="lg:col-span-6">
-        <div class="eyebrow bg-white/90 text-musicel-teal shadow-soft ring-1 ring-musicel-border">
-          <span class="h-2 w-2 rounded-full bg-musicel-coral"></span>
-          Desde 1993 · Paulínia, Hortolândia &amp; Online
+    <!-- Faixa própria do carrossel de banners (100% limpa e sem cortes) -->
+    <div class="relative mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+      <div
+        id="hero-slider"
+        class="group relative overflow-hidden rounded-2xl border border-musicel-border bg-white shadow-card"
+        aria-roledescription="carousel"
+        aria-label="Destaques do Instituto Musicel"
+      >
+        <div class="relative aspect-[16/9] w-full bg-white">
+          {heroSlides.map((slide, idx) => (
+            <div
+              data-hero-slide
+              aria-hidden={idx === 0 ? 'false' : 'true'}
+              class:list={[
+                'absolute inset-0 flex items-center justify-center bg-white transition-opacity duration-700 ease-in-out',
+                idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none',
+              ]}
+            >
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="h-full w-full object-contain"
+              />
+            </div>
+          ))}
         </div>
 
-        <h1 class="mt-6 text-4xl font-bold leading-[1.1] text-musicel-ink sm:text-5xl xl:text-[3.5rem]">
-          Desenvolvendo o potencial de cada aluno
-          <span class="font-serif font-normal italic text-musicel-teal"> através da arte.</span>
-        </h1>
+        <!-- Setas laterais discretas -->
+        <button
+          type="button"
+          id="hero-prev"
+          aria-label="Banner anterior"
+          class="absolute top-1/2 left-2.5 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-musicel-border/80 bg-white/85 text-musicel-ink shadow-sm backdrop-blur-xs transition hover:bg-white hover:scale-105 sm:left-4 sm:h-10 sm:w-10 cursor-pointer"
+        >
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
 
-        <p class="mt-6 max-w-xl text-base leading-relaxed text-musicel-slate sm:text-lg">
-          Acreditamos na educação pela arte e em um Brasil mais artístico. Unimos
-          <strong class="font-semibold text-musicel-ink"> ciência, música e ludicidade</strong>
-          para acolher iniciantes, formar profissionais e apoiar educadores com materiais exclusivos.
-        </p>
-
-        <div class="mt-8 flex flex-wrap items-center gap-3.5">
-          <a href={trialWa} target="_blank" rel="noopener noreferrer" class="btn-primary">
-            Agendar Aula Experimental
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </a>
-          <a href="/loja" class="btn-outline">
-            Explorar Loja ({products.length} materiais)
-          </a>
-        </div>
-
-        <!-- Métricas reais -->
-        <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-musicel-border pt-7">
-          <div>
-            <dt class="text-xs font-medium text-musicel-muted">Tradição</dt>
-            <dd class="mt-0.5 text-2xl font-bold text-musicel-ink sm:text-3xl">30+</dd>
-            <p class="text-[11px] text-musicel-muted">anos de história</p>
-          </div>
-          <div>
-            <dt class="text-xs font-medium text-musicel-muted">Loja própria</dt>
-            <dd class="mt-0.5 text-2xl font-bold text-musicel-teal sm:text-3xl">{products.length}</dd>
-            <p class="text-[11px] text-musicel-muted">materiais e kits</p>
-          </div>
-          <div>
-            <dt class="text-xs font-medium text-musicel-muted">Clínica</dt>
-            <dd class="mt-0.5 text-2xl font-bold text-musicel-ink sm:text-3xl">4</dd>
-            <p class="text-[11px] text-musicel-muted">especialidades</p>
-          </div>
-        </dl>
+        <button
+          type="button"
+          id="hero-next"
+          aria-label="Próximo banner"
+          class="absolute top-1/2 right-2.5 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-musicel-border/80 bg-white/85 text-musicel-ink shadow-sm backdrop-blur-xs transition hover:bg-white hover:scale-105 sm:right-4 sm:h-10 sm:w-10 cursor-pointer"
+        >
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
-      <!-- Vitrine visual interativa (carrossel com fotos reais) -->
-      <div class="relative lg:col-span-6">
-        <div class="relative mx-auto max-w-xl">
-          <!-- Moldura decorativa pastel atrás -->
-          <div class="absolute -inset-3 -rotate-2 rounded-[2.5rem] bg-gradient-to-tr from-musicel-mint via-musicel-cream to-musicel-peach-soft opacity-90"></div>
-
-          <div
-            id="hero-slider"
-            class="relative aspect-[4/3] overflow-hidden rounded-[2rem] border-4 border-white bg-musicel-ink shadow-card"
-          >
-            {heroSlides.map((slide, idx) => (
-              <figure
-                data-hero-slide
-                class:list={[
-                  'absolute inset-0 transition-opacity duration-700 ease-in-out',
-                  idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0',
-                ]}
-              >
-                <img
-                  src={slide.src}
-                  alt={slide.alt}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  class="h-full w-full object-cover"
-                />
-                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-musicel-ink/85 via-musicel-ink/35 to-transparent px-6 pb-5 pt-16 text-sm font-medium text-white">
-                  {slide.caption}
-                </figcaption>
-              </figure>
-            ))}
-
-            <!-- Controles do slider -->
-            <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 rounded-full bg-musicel-ink/55 p-1.5 backdrop-blur-md">
-              <button
-                type="button"
-                id="hero-prev"
-                aria-label="Foto anterior"
-                class="flex h-8 w-8 items-center justify-center rounded-full text-white transition hover:bg-white/20 cursor-pointer"
-              >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              </button>
-              <div class="flex items-center gap-1.5 px-1">
-                {heroSlides.map((_, idx) => (
-                  <button
-                    type="button"
-                    data-hero-dot={idx}
-                    aria-label={`Ir para imagem ${idx + 1}`}
-                    class:list={[
-                      'h-2 rounded-full transition-all cursor-pointer',
-                      idx === 0 ? 'w-5 bg-musicel-peach' : 'w-2 bg-white/60 hover:bg-white',
-                    ]}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                id="hero-next"
-                aria-label="Próxima foto"
-                class="flex h-8 w-8 items-center justify-center rounded-full text-white transition hover:bg-white/20 cursor-pointer"
-              >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Cartão flutuante 1 -->
-          <div class="float-slow absolute -bottom-6 -left-4 z-20 hidden max-w-[230px] rounded-2xl border border-musicel-border bg-white/95 p-3.5 shadow-card backdrop-blur-md sm:flex sm:items-center sm:gap-3">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-musicel-peach-soft text-musicel-coral">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            </span>
-            <div>
-              <p class="text-xs font-bold text-musicel-ink">Metodologia Própria</p>
-              <p class="text-[11px] leading-snug text-musicel-muted">Ludicidade &amp; princípios de Piaget</p>
-            </div>
-          </div>
-
-          <!-- Cartão flutuante 2 -->
-          <div class="float-slow-delay absolute -top-5 -right-3 z-20 hidden rounded-2xl border border-musicel-border bg-white/95 px-4 py-3 shadow-card backdrop-blur-md sm:flex sm:items-center sm:gap-2.5">
-            <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-            <p class="text-xs font-semibold text-musicel-ink">Matrículas abertas</p>
-          </div>
-        </div>
+      <!-- Indicadores (bolinhas) fora/abaixo da imagem -->
+      <div class="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Selecionar banner">
+        {heroSlides.map((slide, idx) => (
+          <button
+            type="button"
+            data-hero-dot={idx}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-label={`Ir para banner ${idx + 1}: ${slide.alt}`}
+            class:list={[
+              'h-2.5 rounded-full transition-all duration-300 cursor-pointer',
+              idx === 0 ? 'w-7 bg-musicel-teal' : 'w-2.5 bg-musicel-border hover:bg-musicel-aqua',
+            ]}
+          />
+        ))}
       </div>
+    </div>
+
+    <!-- Bloco editorial centralizado abaixo do carrossel -->
+    <div class="relative mx-auto max-w-4xl px-6 pb-16 pt-10 text-center sm:pb-20 sm:pt-12">
+      <div class="eyebrow bg-white/95 text-musicel-teal shadow-soft ring-1 ring-musicel-border">
+        <span class="h-2 w-2 rounded-full bg-musicel-coral"></span>
+        Desde 1993 · Paulínia, Hortolândia &amp; Online
+      </div>
+
+      <h1 class="mt-6 text-3xl font-bold leading-[1.12] text-musicel-ink sm:text-5xl xl:text-[3.35rem]">
+        Desenvolvendo o potencial de cada aluno
+        <span class="font-serif font-normal italic text-musicel-teal"> através da arte.</span>
+      </h1>
+
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-musicel-slate sm:text-lg">
+        Acreditamos na educação pela arte e em um Brasil mais artístico. Unimos{' '}
+        <strong class="font-semibold text-musicel-ink">ciência, música e ludicidade</strong>{' '}
+        para acolher iniciantes, formar profissionais e apoiar educadores com materiais exclusivos.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+        <a href={trialWa} target="_blank" rel="noopener noreferrer" class="btn-primary">
+          Agendar Aula Experimental
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a href="/loja" class="btn-outline">
+          Explorar Loja ({products.length} materiais)
+        </a>
+      </div>
+
+      <!-- Métricas reais -->
+      <dl class="mx-auto mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-musicel-border pt-7">
+        <div>
+          <dt class="text-xs font-medium text-musicel-muted">Tradição</dt>
+          <dd class="mt-0.5 text-2xl font-bold text-musicel-ink sm:text-3xl">30+</dd>
+          <p class="text-[11px] text-musicel-muted">anos de história</p>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-musicel-muted">Loja própria</dt>
+          <dd class="mt-0.5 text-2xl font-bold text-musicel-teal sm:text-3xl">{products.length}</dd>
+          <p class="text-[11px] text-musicel-muted">materiais e kits</p>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-musicel-muted">Clínica</dt>
+          <dd class="mt-0.5 text-2xl font-bold text-musicel-ink sm:text-3xl">4</dd>
+          <p class="text-[11px] text-musicel-muted">especialidades</p>
+        </div>
+      </dl>
     </div>
   </section>
 
@@ -644,42 +622,67 @@ const colorBadge: Record<string, string> = {
   </section>
 
   <script is:inline define:vars={{ waNumber: SITE.whatsappNumber }}>
-    // Carrossel da Hero
+    // Carrossel da Hero (autoplay suave + pausa ao passar o mouse)
     (function () {
+      const slider = document.getElementById('hero-slider');
       const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
       const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
       const prev = document.getElementById('hero-prev');
       const next = document.getElementById('hero-next');
-      if (slides.length <= 1) return;
+      if (!slider || slides.length <= 1) return;
 
       let current = 0;
       let timer;
+      let paused = false;
 
       function show(idx) {
         current = (idx + slides.length) % slides.length;
         slides.forEach((s, i) => {
-          s.classList.toggle('opacity-100', i === current);
-          s.classList.toggle('z-10', i === current);
-          s.classList.toggle('opacity-0', i !== current);
-          s.classList.toggle('z-0', i !== current);
+          const active = i === current;
+          s.classList.toggle('opacity-100', active);
+          s.classList.toggle('z-10', active);
+          s.classList.toggle('opacity-0', !active);
+          s.classList.toggle('z-0', !active);
+          s.classList.toggle('pointer-events-none', !active);
+          s.setAttribute('aria-hidden', active ? 'false' : 'true');
         });
         dots.forEach((d, i) => {
-          d.classList.toggle('w-5', i === current);
-          d.classList.toggle('bg-musicel-peach', i === current);
-          d.classList.toggle('w-2', i !== current);
-          d.classList.toggle('bg-white/60', i !== current);
+          const active = i === current;
+          d.classList.toggle('w-7', active);
+          d.classList.toggle('bg-musicel-teal', active);
+          d.classList.toggle('w-2.5', !active);
+          d.classList.toggle('bg-musicel-border', !active);
+          d.setAttribute('aria-selected', active ? 'true' : 'false');
         });
       }
 
-      function restart() {
+      function startAutoplay() {
         clearInterval(timer);
+        if (paused) return;
         timer = setInterval(() => show(current + 1), 5500);
       }
 
-      prev?.addEventListener('click', () => { show(current - 1); restart(); });
-      next?.addEventListener('click', () => { show(current + 1); restart(); });
-      dots.forEach((d, i) => d.addEventListener('click', () => { show(i); restart(); }));
-      restart();
+      slider.addEventListener('mouseenter', () => {
+        paused = true;
+        clearInterval(timer);
+      });
+      slider.addEventListener('mouseleave', () => {
+        paused = false;
+        startAutoplay();
+      });
+      slider.addEventListener('focusin', () => {
+        paused = true;
+        clearInterval(timer);
+      });
+      slider.addEventListener('focusout', () => {
+        paused = false;
+        startAutoplay();
+      });
+
+      prev?.addEventListener('click', () => { show(current - 1); startAutoplay(); });
+      next?.addEventListener('click', () => { show(current + 1); startAutoplay(); });
+      dots.forEach((d, i) => d.addEventListener('click', () => { show(i); startAutoplay(); }));
+      startAutoplay();
     })();
 
     // Formulário de visita -> WhatsApp
