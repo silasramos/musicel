@@ -167,7 +167,44 @@ const productSchema = {
           </a>
         </div>
 
-        <div class="mt-8 grid gap-3 rounded-3xl border border-musicel-border bg-musicel-mist/70 p-5 text-xs text-musicel-slate sm:grid-cols-2">
+        {isPhysical && (
+          <div class="mt-6 rounded-3xl border border-musicel-border bg-white p-5 shadow-soft">
+            <div class="flex items-center justify-between gap-2">
+              <label for="prod-cep-input" class="text-xs font-bold uppercase tracking-wider text-musicel-ink">
+                Calcular frete · Correios
+              </label>
+              <a
+                href="https://buscacepinter.correios.com.br/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[11px] font-medium text-musicel-teal hover:underline"
+              >
+                Não sei meu CEP
+              </a>
+            </div>
+            <div class="mt-2.5 flex gap-2.5">
+              <input
+                id="prod-cep-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="9"
+                placeholder="Digite seu CEP (00000-000)"
+                class="min-w-0 flex-1 rounded-xl border border-musicel-border bg-musicel-mist px-4 py-2.5 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+              />
+              <button
+                type="button"
+                id="prod-cep-btn"
+                class="shrink-0 rounded-xl bg-musicel-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-musicel-teal cursor-pointer"
+              >
+                Calcular
+              </button>
+            </div>
+            <p id="prod-ship-msg" class="hidden mt-2.5 text-xs text-musicel-muted"></p>
+            <ul id="prod-ship-list" class="hidden mt-3 space-y-2"></ul>
+          </div>
+        )}
+
+        <div class="mt-6 grid gap-3 rounded-3xl border border-musicel-border bg-musicel-mist/70 p-5 text-xs text-musicel-slate sm:grid-cols-2">
           <div class="flex items-start gap-2.5">
             <span class="text-base text-musicel-teal">✓</span>
             <span>Pedido direto pelo WhatsApp, sem taxas intermediárias.</span>
@@ -213,6 +250,87 @@ const productSchema = {
             b.classList.toggle('border-transparent', b !== btn);
           });
         });
+      });
+    })();
+    (function () {
+      const cepInput = document.getElementById('prod-cep-input');
+      const cepBtn = document.getElementById('prod-cep-btn');
+      const msgEl = document.getElementById('prod-ship-msg');
+      const listEl = document.getElementById('prod-ship-list');
+      if (!cepInput || !cepBtn || !msgEl || !listEl) return;
+
+      const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const mask = (s) => {
+        const d = String(s || '').replace(/\D/g, '').slice(0, 8);
+        return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+      };
+
+      try {
+        const saved = localStorage.getItem('musicel_cep_v1');
+        if (saved) cepInput.value = mask(saved);
+      } catch {}
+
+      cepInput.addEventListener('input', () => {
+        cepInput.value = mask(cepInput.value);
+      });
+
+      async function calc() {
+        const cep = cepInput.value.replace(/\D/g, '');
+        if (cep.length !== 8) {
+          msgEl.textContent = 'Digite um CEP válido com 8 dígitos.';
+          msgEl.className = 'mt-2.5 text-xs font-medium text-musicel-coral';
+          listEl.classList.add('hidden');
+          return;
+        }
+        try { localStorage.setItem('musicel_cep_v1', cep); } catch {}
+        cepBtn.disabled = true;
+        cepBtn.textContent = '...';
+        msgEl.textContent = 'Consultando opções dos Correios...';
+        msgEl.className = 'mt-2.5 text-xs text-musicel-muted';
+        listEl.classList.add('hidden');
+        listEl.innerHTML = '';
+
+        try {
+          const res = await fetch('/api/frete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cep, items: [{ productType: 'physical', qty: 1 }] }),
+          });
+          const data = await res.json();
+          if (!data.ok || !Array.isArray(data.options) || data.options.length === 0) {
+            msgEl.textContent = data.error || 'Não foi possível calcular agora. Consulte pelo WhatsApp.';
+            msgEl.className = 'mt-2.5 text-xs font-medium text-musicel-coral';
+            return;
+          }
+          msgEl.textContent = 'Valores estimados saindo de Paulínia/SP (via SuperFrete):';
+          msgEl.className = 'mt-2.5 text-[11px] text-musicel-muted';
+          listEl.innerHTML = data.options
+            .map((opt) => {
+              const prazo = opt.days > 0 ? `${opt.days} ${opt.days === 1 ? 'dia útil' : 'dias úteis'}` : 'Consulte prazo';
+              return `
+                <li class="flex items-center justify-between rounded-xl border border-musicel-border bg-musicel-mist/70 px-3.5 py-2.5 text-xs">
+                  <span class="font-semibold text-musicel-ink">${opt.name} <span class="font-normal text-musicel-muted">· ${prazo}</span></span>
+                  <span class="text-sm font-bold text-musicel-teal">${formatBRL(opt.price)}</span>
+                </li>
+              `;
+            })
+            .join('');
+          listEl.classList.remove('hidden');
+        } catch {
+          msgEl.textContent = 'Erro ao consultar frete. Consulte pelo WhatsApp.';
+          msgEl.className = 'mt-2.5 text-xs font-medium text-musicel-coral';
+        } finally {
+          cepBtn.disabled = false;
+          cepBtn.textContent = 'Calcular';
+        }
+      }
+
+      cepBtn.addEventListener('click', calc);
+      cepInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          calc();
+        }
       });
     })();
   </script>
