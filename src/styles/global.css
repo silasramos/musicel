@@ -39,11 +39,21 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
     background-color: #FBFDFF;
     color: var(--color-musicel-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Evita zoom automático forçado no iOS Safari ao tocar em campos */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 
   body {

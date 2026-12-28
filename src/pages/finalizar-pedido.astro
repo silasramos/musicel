@@ -31,7 +31,7 @@ import { SITE } from '../data/site';
       </div>
 
       <!-- Painel principal de checkout -->
-      <form id="co-form" class="hidden grid gap-8 lg:grid-cols-12" novalidate>
+      <form id="co-form" class="hidden gap-8 lg:grid-cols-12" novalidate>
         <!-- Coluna esquerda: Formulário -->
         <div class="space-y-6 lg:col-span-7">
           <!-- 1. Dados pessoais -->
@@ -638,10 +638,12 @@ import { SITE } from '../data/site';
         if (!cart.length) {
           emptyEl.classList.remove('hidden');
           form.classList.add('hidden');
+          form.classList.remove('grid');
           return;
         }
         emptyEl.classList.add('hidden');
         form.classList.remove('hidden');
+        form.classList.add('grid');
 
         hasPhysical = cart.some((i) => i.productType === 'physical');
 
@@ -782,6 +784,7 @@ import { SITE } from '../data/site';
         document.getElementById('co-wa-retry').setAttribute('href', waUrl);
 
         form.classList.add('hidden');
+        form.classList.remove('grid');
         successEl.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         window.open(waUrl, '_blank', 'noopener,noreferrer');
