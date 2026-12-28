@@ -1,0 +1,810 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Finalizar Pedido | Loja Instituto Musicel"
+  description="Preencha seus dados de entrega, calcule o frete pelos Correios e envie seu pedido pronto pelo WhatsApp oficial do Instituto Musicel."
+  noindex={true}
+>
+  <PageHero
+    eyebrow="Checkout · WhatsApp"
+    title="Finalizar"
+    italicWord="seu pedido"
+    description="Preencha seus dados abaixo. Não salvamos informações pessoais em servidor — sua ficha é enviada direto para o WhatsApp oficial do Instituto Musicel."
+  />
+
+  <section class="py-12 lg:py-16">
+    <div class="mx-auto max-w-6xl px-6">
+      <!-- Estado de carrinho vazio -->
+      <div id="co-empty" class="hidden rounded-[2rem] border border-dashed border-musicel-border bg-musicel-mist/70 px-6 py-20 text-center">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-musicel-teal shadow-soft">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        </div>
+        <h2 class="mt-5 text-2xl font-bold text-musicel-ink">Seu carrinho está vazio</h2>
+        <p class="mx-auto mt-2 max-w-md text-sm text-musicel-slate">
+          Adicione apostilas, kits ou jogos pedagógicos na nossa loja para finalizar seu pedido.
+        </p>
+        <a href="/loja" class="btn-primary mt-7">Voltar para a Loja</a>
+      </div>
+
+      <!-- Painel principal de checkout -->
+      <form id="co-form" class="hidden grid gap-8 lg:grid-cols-12" novalidate>
+        <!-- Coluna esquerda: Formulário -->
+        <div class="space-y-6 lg:col-span-7">
+          <!-- 1. Dados pessoais -->
+          <div class="rounded-[2rem] border border-musicel-border bg-white p-6 shadow-soft sm:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-musicel-ink text-xs font-bold text-white">1</span>
+              <div>
+                <h2 class="text-lg font-bold text-musicel-ink">Seus dados</h2>
+                <p class="text-xs text-musicel-muted">Usados para confirmar o pedido e emitir o envio.</p>
+              </div>
+            </div>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="co-name" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Nome completo *</label>
+                <input
+                  id="co-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Ex.: Maria Oliveira"
+                  class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="co-phone" class="mb-1.5 block text-xs font-semibold text-musicel-slate">WhatsApp *</label>
+                <input
+                  id="co-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  autocomplete="tel"
+                  maxlength="15"
+                  placeholder="(19) 99999-9999"
+                  class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="co-email" class="mb-1.5 block text-xs font-semibold text-musicel-slate">E-mail *</label>
+                <input
+                  id="co-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="voce@exemplo.com"
+                  class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div id="co-cpf-wrap" class="sm:col-span-2">
+                <label for="co-cpf" class="mb-1.5 flex items-center justify-between text-xs font-semibold text-musicel-slate">
+                  <span id="co-cpf-label">CPF (exigido pelos Correios / SuperFrete) *</span>
+                  <span class="text-[11px] font-normal text-musicel-muted">Não fica salvo no site</span>
+                </label>
+                <input
+                  id="co-cpf"
+                  name="cpf"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="14"
+                  placeholder="000.000.000-00"
+                  class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Entrega (digital OU física) -->
+          <div class="rounded-[2rem] border border-musicel-border bg-white p-6 shadow-soft sm:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-musicel-ink text-xs font-bold text-white">2</span>
+              <div>
+                <h2 class="text-lg font-bold text-musicel-ink">Entrega</h2>
+                <p id="co-delivery-subtitle" class="text-xs text-musicel-muted">Escolha como prefere receber seus materiais.</p>
+              </div>
+            </div>
+
+            <!-- Caso somente digital -->
+            <div id="co-digital-only" class="hidden mt-5 rounded-2xl border border-musicel-aqua/50 bg-musicel-mint p-5 text-sm text-musicel-ink">
+              <p class="font-bold text-musicel-teal">✓ Entrega digital (PDF) · Sem frete</p>
+              <p class="mt-1 text-xs leading-relaxed text-musicel-slate">
+                Seu carrinho contém apenas materiais digitais. Após a confirmação do pagamento, enviaremos os arquivos diretamente pelo seu WhatsApp e e-mail.
+              </p>
+            </div>
+
+            <!-- Caso tenha item impresso -->
+            <div id="co-physical-wrap" class="hidden mt-5 space-y-5">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-musicel-teal bg-musicel-mist/60 p-4 transition" data-delivery-card="correios">
+                  <input type="radio" name="deliveryMode" value="correios" checked class="mt-0.5 accent-[#206773]" />
+                  <div>
+                    <p class="text-sm font-bold text-musicel-ink">Receber pelos Correios</p>
+                    <p class="text-xs text-musicel-muted">Envio de Paulínia/SP via SuperFrete</p>
+                  </div>
+                </label>
+
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-musicel-border bg-white p-4 transition hover:border-musicel-aqua" data-delivery-card="retirada">
+                  <input type="radio" name="deliveryMode" value="retirada" class="mt-0.5 accent-[#206773]" />
+                  <div>
+                    <p class="text-sm font-bold text-musicel-ink">Retirar em Paulínia</p>
+                    <p class="text-xs text-emerald-700 font-semibold">Grátis · Av. Brasília, 665</p>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Campos de endereço + CEP -->
+              <div id="co-address-fields" class="space-y-4">
+                <div class="grid gap-3 sm:grid-cols-12">
+                  <div class="sm:col-span-5">
+                    <label for="co-cep" class="mb-1.5 flex items-center justify-between text-xs font-semibold text-musicel-slate">
+                      <span>CEP *</span>
+                      <a href="https://buscacepinter.correios.com.br/" target="_blank" rel="noopener noreferrer" class="font-normal text-musicel-teal hover:underline">Buscar CEP</a>
+                    </label>
+                    <div class="flex gap-2">
+                      <input
+                        id="co-cep"
+                        name="cep"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="9"
+                        autocomplete="postal-code"
+                        placeholder="00000-000"
+                        class="min-w-0 flex-1 rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        id="co-cep-btn"
+                        class="shrink-0 rounded-xl bg-musicel-ink px-4 py-3 text-xs font-semibold text-white transition hover:bg-musicel-teal cursor-pointer"
+                      >
+                        Buscar
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex items-end sm:col-span-7">
+                    <p id="co-cep-status" class="text-xs text-musicel-muted pb-2.5">
+                      Ao digitar os 8 dígitos, preenchemos o endereço e cotamos o frete automaticamente.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Opções de frete retornadas pela SuperFrete -->
+                <div id="co-ship-box" class="hidden rounded-2xl border border-musicel-border bg-musicel-mist/70 p-4">
+                  <p class="text-xs font-bold uppercase tracking-wider text-musicel-slate">Opções de frete · Correios</p>
+                  <p id="co-ship-msg" class="mt-1.5 text-xs text-musicel-muted"></p>
+                  <div id="co-ship-options" class="mt-3 space-y-2"></div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-12">
+                  <div class="sm:col-span-9">
+                    <label for="co-street" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Rua / Avenida *</label>
+                    <input
+                      id="co-street"
+                      name="street"
+                      type="text"
+                      autocomplete="street-address"
+                      placeholder="Nome da rua ou avenida"
+                      class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="co-number" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Número *</label>
+                    <input
+                      id="co-number"
+                      name="number"
+                      type="text"
+                      placeholder="Ex.: 123"
+                      class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-12">
+                  <div class="sm:col-span-5">
+                    <label for="co-complement" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Complemento</label>
+                    <input
+                      id="co-complement"
+                      name="complement"
+                      type="text"
+                      placeholder="Apto, bloco, ref."
+                      class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div class="sm:col-span-7">
+                    <label for="co-neighborhood" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Bairro *</label>
+                    <input
+                      id="co-neighborhood"
+                      name="neighborhood"
+                      type="text"
+                      placeholder="Bairro"
+                      class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-12">
+                  <div class="sm:col-span-9">
+                    <label for="co-city" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Cidade *</label>
+                    <input
+                      id="co-city"
+                      name="city"
+                      type="text"
+                      placeholder="Cidade"
+                      class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="co-state" class="mb-1.5 block text-xs font-semibold text-musicel-slate">UF *</label>
+                    <input
+                      id="co-state"
+                      name="state"
+                      type="text"
+                      maxlength="2"
+                      placeholder="SP"
+                      class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm uppercase text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Pagamento & Observações -->
+          <div class="rounded-[2rem] border border-musicel-border bg-white p-6 shadow-soft sm:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-musicel-ink text-xs font-bold text-white">3</span>
+              <div>
+                <h2 class="text-lg font-bold text-musicel-ink">Pagamento preferido</h2>
+                <p class="text-xs text-musicel-muted">A cobrança é finalizada com segurança diretamente pelo WhatsApp.</p>
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+              <label class="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-musicel-teal bg-musicel-mist/60 px-4 py-3 text-sm font-semibold text-musicel-ink transition" data-pay-card="PIX">
+                <input type="radio" name="payment" value="PIX" checked class="accent-[#206773]" />
+                <span>PIX</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-musicel-border bg-white px-4 py-3 text-sm font-semibold text-musicel-ink transition hover:border-musicel-aqua" data-pay-card="Cartão">
+                <input type="radio" name="payment" value="Cartão (link de pagamento)" class="accent-[#206773]" />
+                <span>Cartão</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-musicel-border bg-white px-4 py-3 text-sm font-semibold text-musicel-ink transition hover:border-musicel-aqua" data-pay-card="A combinar">
+                <input type="radio" name="payment" value="A combinar" class="accent-[#206773]" />
+                <span>A combinar</span>
+              </label>
+            </div>
+
+            <div class="mt-5">
+              <label for="co-notes" class="mb-1.5 block text-xs font-semibold text-musicel-slate">Observações (opcional)</label>
+              <textarea
+                id="co-notes"
+                name="notes"
+                rows="3"
+                placeholder="Ex.: horário preferido, dúvida sobre o material, embrulho para presente..."
+                class="w-full rounded-xl border border-musicel-border bg-musicel-mist px-4 py-3 text-sm text-musicel-ink placeholder:text-musicel-muted focus:border-musicel-cyan focus:bg-white focus:outline-none"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna direita: Resumo fixo -->
+        <aside class="lg:col-span-5">
+          <div class="sticky top-28 rounded-[2rem] border border-musicel-border bg-musicel-mist/80 p-6 shadow-soft sm:p-7">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-musicel-ink">Resumo do pedido</h2>
+              <a href="/loja" class="text-xs font-semibold text-musicel-teal hover:underline">Adicionar mais</a>
+            </div>
+
+            <ul id="co-items" class="mt-5 max-h-72 space-y-3 overflow-y-auto pr-1"></ul>
+
+            <div class="mt-5 space-y-2 border-t border-musicel-border pt-4 text-sm">
+              <div class="flex items-center justify-between text-musicel-slate">
+                <span>Subtotal dos produtos</span>
+                <span id="co-subtotal" class="font-semibold text-musicel-ink">R$ 0,00</span>
+              </div>
+              <div id="co-savings-row" class="hidden flex items-center justify-between text-emerald-700">
+                <span>Economia promocional</span>
+                <span id="co-savings" class="font-semibold">-R$ 0,00</span>
+              </div>
+              <div class="flex items-center justify-between text-musicel-slate">
+                <span id="co-shipping-label">Frete</span>
+                <span id="co-shipping-price" class="font-semibold text-musicel-ink">—</span>
+              </div>
+              <div class="flex items-center justify-between border-t border-musicel-border pt-3 text-lg font-bold text-musicel-ink">
+                <span>Total estimado</span>
+                <span id="co-total">R$ 0,00</span>
+              </div>
+            </div>
+
+            <p id="co-error" role="alert" class="hidden mt-4 rounded-xl bg-musicel-peach-soft px-4 py-3 text-xs font-semibold text-musicel-coral"></p>
+
+            <button
+              type="submit"
+              class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1F9E5A] px-6 py-4 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#19864c] cursor-pointer"
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.89 9.89 0 0 0-8.46 15.02L2 22l5.12-1.52A9.9 9.9 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.31-1.65-.61-2.9-1.26-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"/></svg>
+              Enviar Pedido pelo WhatsApp
+            </button>
+
+            <p class="mt-3 text-center text-[11px] leading-relaxed text-musicel-muted">
+              Ao enviar, abrimos o WhatsApp oficial {SITE.whatsappDisplay} com sua ficha pronta para confirmação e pagamento.
+            </p>
+          </div>
+        </aside>
+      </form>
+
+      <!-- Confirmação após enviar para o WhatsApp -->
+      <div id="co-success" class="hidden mx-auto max-w-2xl rounded-[2rem] border border-musicel-aqua/60 bg-white p-8 text-center shadow-card sm:p-10">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-700">✓</div>
+        <h2 class="mt-5 text-2xl font-bold text-musicel-ink">Pedido pronto no WhatsApp!</h2>
+        <p class="mt-2 text-sm text-musicel-slate">
+          Sua mensagem completa já foi preparada e aberta no WhatsApp oficial do Instituto Musicel. Se a janela não abriu automaticamente, use os botões abaixo:
+        </p>
+
+        <pre id="co-preview" class="mt-5 max-h-60 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-musicel-border bg-musicel-mist p-4 text-left font-sans text-xs leading-relaxed text-musicel-ink"></pre>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a id="co-wa-retry" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-[#1F9E5A] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#19864c]">
+            Abrir WhatsApp novamente
+          </a>
+          <button type="button" id="co-copy-btn" class="btn-outline py-3 text-sm cursor-pointer">
+            Copiar texto do pedido
+          </button>
+          <button type="button" id="co-clear-btn" class="btn-outline py-3 text-sm cursor-pointer">
+            Limpar carrinho e voltar à loja
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ waNumber: SITE.whatsappNumber }}>
+    (function () {
+      const CART_KEY = 'musicel_cart_v1';
+      const CEP_KEY = 'musicel_cep_v1';
+
+      const form = document.getElementById('co-form');
+      const emptyEl = document.getElementById('co-empty');
+      const successEl = document.getElementById('co-success');
+      if (!form || !emptyEl || !successEl) return;
+
+      const itemsEl = document.getElementById('co-items');
+      const subtotalEl = document.getElementById('co-subtotal');
+      const savingsRow = document.getElementById('co-savings-row');
+      const savingsEl = document.getElementById('co-savings');
+      const shipLabelEl = document.getElementById('co-shipping-label');
+      const shipPriceEl = document.getElementById('co-shipping-price');
+      const totalEl = document.getElementById('co-total');
+      const errorEl = document.getElementById('co-error');
+
+      const digitalOnlyEl = document.getElementById('co-digital-only');
+      const physicalWrap = document.getElementById('co-physical-wrap');
+      const addressFields = document.getElementById('co-address-fields');
+      const cpfWrap = document.getElementById('co-cpf-wrap');
+      const cpfLabel = document.getElementById('co-cpf-label');
+
+      const nameEl = document.getElementById('co-name');
+      const phoneEl = document.getElementById('co-phone');
+      const emailEl = document.getElementById('co-email');
+      const cpfEl = document.getElementById('co-cpf');
+      const cepEl = document.getElementById('co-cep');
+      const cepBtn = document.getElementById('co-cep-btn');
+      const cepStatus = document.getElementById('co-cep-status');
+      const streetEl = document.getElementById('co-street');
+      const numberEl = document.getElementById('co-number');
+      const compEl = document.getElementById('co-complement');
+      const neighEl = document.getElementById('co-neighborhood');
+      const cityEl = document.getElementById('co-city');
+      const stateEl = document.getElementById('co-state');
+      const notesEl = document.getElementById('co-notes');
+
+      const shipBox = document.getElementById('co-ship-box');
+      const shipMsg = document.getElementById('co-ship-msg');
+      const shipOptionsEl = document.getElementById('co-ship-options');
+
+      let cart = [];
+      let hasPhysical = false;
+      let deliveryMode = 'correios';
+      let shippingOptions = [];
+      let selectedShipping = null;
+      let lastMessage = '';
+
+      function formatBRL(v) {
+        return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function readCart() {
+        try {
+          const raw = localStorage.getItem(CART_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function maskCep(v) {
+        const d = String(v || '').replace(/\D/g, '').slice(0, 8);
+        return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+      }
+
+      function maskPhone(v) {
+        const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+        if (d.length <= 2) return d;
+        if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+        return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      }
+
+      function maskCpf(v) {
+        const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+        if (d.length <= 3) return d;
+        if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
+        if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+        return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+      }
+
+      function isValidCpf(raw) {
+        const cpf = String(raw || '').replace(/\D/g, '');
+        if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += Number(cpf[i]) * (10 - i);
+        let check = (sum * 10) % 11;
+        if (check === 10) check = 0;
+        if (check !== Number(cpf[9])) return false;
+        sum = 0;
+        for (let i = 0; i < 10; i++) sum += Number(cpf[i]) * (11 - i);
+        check = (sum * 10) % 11;
+        if (check === 10) check = 0;
+        return check === Number(cpf[10]);
+      }
+
+      function updateCardStyles(selector, activeValue) {
+        document.querySelectorAll(selector).forEach((card) => {
+          const input = card.querySelector('input');
+          const active = input && input.checked;
+          card.classList.toggle('border-musicel-teal', active);
+          card.classList.toggle('bg-musicel-mist/60', active);
+          card.classList.toggle('border-musicel-border', !active);
+          card.classList.toggle('bg-white', !active);
+        });
+      }
+
+      function updateTotals() {
+        let subtotal = 0;
+        let regularTotal = 0;
+        cart.forEach((item) => {
+          subtotal += item.price * item.qty;
+          regularTotal += (item.regularPrice || item.price) * item.qty;
+        });
+
+        let shippingCost = 0;
+        if (!hasPhysical) {
+          shipLabelEl.textContent = 'Entrega digital (PDF)';
+          shipPriceEl.textContent = 'Grátis';
+          shipPriceEl.className = 'font-semibold text-emerald-700';
+        } else if (deliveryMode === 'retirada') {
+          shipLabelEl.textContent = 'Retirada em Paulínia';
+          shipPriceEl.textContent = 'Grátis';
+          shipPriceEl.className = 'font-semibold text-emerald-700';
+        } else if (selectedShipping) {
+          shippingCost = selectedShipping.price;
+          shipLabelEl.textContent = `Frete (${selectedShipping.name})`;
+          shipPriceEl.textContent = formatBRL(shippingCost);
+          shipPriceEl.className = 'font-semibold text-musicel-ink';
+        } else {
+          shipLabelEl.textContent = 'Frete (Correios)';
+          shipPriceEl.textContent = 'A calcular';
+          shipPriceEl.className = 'font-semibold text-musicel-muted';
+        }
+
+        const savings = regularTotal - subtotal;
+        if (savings > 0.01) {
+          savingsRow.classList.remove('hidden');
+          savingsEl.textContent = `-${formatBRL(savings)}`;
+        } else {
+          savingsRow.classList.add('hidden');
+        }
+
+        subtotalEl.textContent = formatBRL(subtotal);
+        totalEl.textContent = formatBRL(subtotal + shippingCost);
+      }
+
+      function renderShippingOptions() {
+        if (!shippingOptions.length) {
+          shipOptionsEl.innerHTML = '';
+          return;
+        }
+        shipOptionsEl.innerHTML = shippingOptions
+          .map((opt) => {
+            const checked = selectedShipping && selectedShipping.id === opt.id;
+            const prazo = opt.days > 0 ? `${opt.days} ${opt.days === 1 ? 'dia útil' : 'dias úteis'}` : 'Consulte prazo';
+            return `
+              <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-xs transition ${
+                checked ? 'border-musicel-teal bg-white font-semibold' : 'border-musicel-border bg-white/80 hover:border-musicel-aqua'
+              }">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <input type="radio" name="co-shipping-opt" value="${opt.id}" ${checked ? 'checked' : ''} class="accent-[#206773]" />
+                  <span class="truncate text-sm text-musicel-ink">${opt.name} <span class="font-normal text-xs text-musicel-muted">· ${prazo}</span></span>
+                </span>
+                <span class="shrink-0 text-sm font-bold text-musicel-teal">${formatBRL(opt.price)}</span>
+              </label>
+            `;
+          })
+          .join('');
+      }
+
+      function syncDeliveryVisibility() {
+        const needsCorreios = hasPhysical && deliveryMode === 'correios';
+        digitalOnlyEl.classList.toggle('hidden', hasPhysical);
+        physicalWrap.classList.toggle('hidden', !hasPhysical);
+        addressFields.classList.toggle('hidden', !needsCorreios);
+        cpfLabel.textContent = needsCorreios
+          ? 'CPF (exigido pelos Correios / SuperFrete) *'
+          : 'CPF (opcional)';
+        updateCardStyles('[data-delivery-card]');
+        updateTotals();
+      }
+
+      async function lookupCep() {
+        const cep = cepEl.value.replace(/\D/g, '');
+        if (cep.length !== 8) {
+          cepStatus.textContent = 'Informe um CEP válido com 8 dígitos.';
+          cepStatus.className = 'text-xs font-medium text-musicel-coral pb-2.5';
+          return;
+        }
+        try { localStorage.setItem(CEP_KEY, cep); } catch {}
+        cepBtn.disabled = true;
+        cepBtn.textContent = '...';
+        cepStatus.textContent = 'Buscando endereço e cotando frete...';
+        cepStatus.className = 'text-xs text-musicel-muted pb-2.5';
+
+        shipBox.classList.remove('hidden');
+        shipMsg.textContent = 'Consultando Correios (SuperFrete)...';
+        shipMsg.className = 'mt-1.5 text-xs text-musicel-muted';
+        shippingOptions = [];
+        selectedShipping = null;
+        renderShippingOptions();
+        updateTotals();
+
+        const viaCepPromise = fetch(`https://viacep.com.br/ws/${cep}/json/`)
+          .then((r) => r.json())
+          .catch(() => null);
+
+        const fretePromise = fetch('/api/frete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cep,
+            items: cart.map((i) => ({ productType: i.productType, qty: i.qty })),
+          }),
+        })
+          .then((r) => r.json())
+          .catch(() => null);
+
+        const [addr, frete] = await Promise.all([viaCepPromise, fretePromise]);
+
+        if (addr && !addr.erro) {
+          if (addr.logradouro) streetEl.value = addr.logradouro;
+          if (addr.bairro) neighEl.value = addr.bairro;
+          if (addr.localidade) cityEl.value = addr.localidade;
+          if (addr.uf) stateEl.value = addr.uf;
+          cepStatus.textContent = `✓ ${addr.localidade}/${addr.uf} preenchido! Informe o número.`;
+          cepStatus.className = 'text-xs font-medium text-emerald-700 pb-2.5';
+          if (!numberEl.value) numberEl.focus();
+        } else {
+          cepStatus.textContent = 'Não foi possível preencher automaticamente — digite o endereço abaixo.';
+          cepStatus.className = 'text-xs text-musicel-coral pb-2.5';
+        }
+
+        if (frete && frete.ok && Array.isArray(frete.options) && frete.options.length > 0) {
+          shippingOptions = frete.options;
+          selectedShipping = frete.options[0];
+          shipMsg.textContent = 'Selecione a modalidade desejada:';
+          shipMsg.className = 'mt-1.5 text-xs text-musicel-muted';
+          renderShippingOptions();
+        } else {
+          shipMsg.textContent =
+            (frete && frete.error) ||
+            'Não foi possível cotar o frete automaticamente — envie o pedido que confirmaremos o valor pelo WhatsApp.';
+          shipMsg.className = 'mt-1.5 text-xs font-medium text-musicel-coral';
+        }
+
+        updateTotals();
+        cepBtn.disabled = false;
+        cepBtn.textContent = 'Buscar';
+      }
+
+      function showError(msg, focusEl) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+        if (focusEl) focusEl.focus();
+      }
+
+      function clearError() {
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+      }
+
+      function init() {
+        cart = readCart();
+        if (!cart.length) {
+          emptyEl.classList.remove('hidden');
+          form.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        form.classList.remove('hidden');
+
+        hasPhysical = cart.some((i) => i.productType === 'physical');
+
+        itemsEl.innerHTML = cart
+          .map((item) => {
+            const kind = item.productType === 'physical' ? 'Impresso' : 'Digital (PDF)';
+            const line = item.price * item.qty;
+            return `
+              <li class="flex items-center gap-3 rounded-2xl border border-musicel-border bg-white p-2.5">
+                <img src="${item.image}" alt="" class="h-14 w-14 shrink-0 rounded-xl bg-musicel-mist object-cover" loading="lazy" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-xs font-bold text-musicel-ink">${item.name}</p>
+                  <p class="mt-0.5 text-[11px] text-musicel-muted">${item.qty}× · ${kind}</p>
+                </div>
+                <span class="shrink-0 text-xs font-bold text-musicel-ink">${item.price > 0 ? formatBRL(line) : 'Sob consulta'}</span>
+              </li>
+            `;
+          })
+          .join('');
+
+        syncDeliveryVisibility();
+
+        try {
+          const savedCep = localStorage.getItem(CEP_KEY);
+          if (savedCep && hasPhysical) {
+            cepEl.value = maskCep(savedCep);
+            if (savedCep.replace(/\D/g, '').length === 8) {
+              lookupCep();
+            }
+          }
+        } catch {}
+      }
+
+      // Máscaras em tempo real
+      phoneEl.addEventListener('input', () => { phoneEl.value = maskPhone(phoneEl.value); });
+      cpfEl.addEventListener('input', () => { cpfEl.value = maskCpf(cpfEl.value); });
+      stateEl.addEventListener('input', () => { stateEl.value = stateEl.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2); });
+      cepEl.addEventListener('input', () => {
+        cepEl.value = maskCep(cepEl.value);
+        if (cepEl.value.replace(/\D/g, '').length === 8 && hasPhysical && deliveryMode === 'correios') {
+          lookupCep();
+        }
+      });
+      cepBtn.addEventListener('click', lookupCep);
+
+      document.querySelectorAll('input[name="deliveryMode"]').forEach((r) => {
+        r.addEventListener('change', () => {
+          deliveryMode = r.value;
+          syncDeliveryVisibility();
+        });
+      });
+      document.querySelectorAll('input[name="payment"]').forEach((r) => {
+        r.addEventListener('change', () => updateCardStyles('[data-pay-card]'));
+      });
+      shipOptionsEl.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t instanceof HTMLInputElement && t.name === 'co-shipping-opt') {
+          const found = shippingOptions.find((o) => o.id === t.value);
+          if (found) {
+            selectedShipping = found;
+            renderShippingOptions();
+            updateTotals();
+          }
+        }
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearError();
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const email = emailEl.value.trim();
+        const cpf = cpfEl.value.trim();
+        const needsCorreios = hasPhysical && deliveryMode === 'correios';
+        const payment = form.querySelector('input[name="payment"]:checked')?.value || 'PIX';
+        const notes = notesEl.value.trim();
+
+        if (name.length < 3) return showError('Informe seu nome completo.', nameEl);
+        if (phone.replace(/\D/g, '').length < 10) return showError('Informe um WhatsApp válido com DDD.', phoneEl);
+        if (!email.includes('@')) return showError('Informe um e-mail válido.', emailEl);
+
+        if (needsCorreios) {
+          if (!isValidCpf(cpf)) return showError('Informe um CPF válido (obrigatório para envio pelos Correios / SuperFrete).', cpfEl);
+          if (cepEl.value.replace(/\D/g, '').length !== 8) return showError('Informe um CEP válido com 8 dígitos.', cepEl);
+          if (!streetEl.value.trim()) return showError('Informe a rua / avenida.', streetEl);
+          if (!numberEl.value.trim()) return showError('Informe o número do endereço.', numberEl);
+          if (!neighEl.value.trim()) return showError('Informe o bairro.', neighEl);
+          if (!cityEl.value.trim()) return showError('Informe a cidade.', cityEl);
+          if (stateEl.value.trim().length !== 2) return showError('Informe a UF (ex.: SP).', stateEl);
+        } else if (cpf && !isValidCpf(cpf)) {
+          return showError('O CPF informado parece inválido.', cpfEl);
+        }
+
+        let subtotal = 0;
+        const lines = cart.map((item, idx) => {
+          const lineTotal = item.price * item.qty;
+          subtotal += lineTotal;
+          const kind = item.productType === 'physical' ? 'Impresso' : 'Digital PDF';
+          const priceText = item.price > 0 ? `${formatBRL(lineTotal)} (${formatBRL(item.price)} un.)` : 'Sob consulta';
+          return `${idx + 1}. *${item.name}* [${kind}] — ${item.qty}× — ${priceText}`;
+        });
+
+        let shipCost = 0;
+        let deliveryText = '';
+        if (!hasPhysical) {
+          deliveryText = '*Entrega:* Digital (PDF) por WhatsApp / e-mail — *Grátis*';
+        } else if (deliveryMode === 'retirada') {
+          deliveryText = '*Entrega:* Retirada na Unidade Paulínia (Av. Brasília, 665) — *Grátis*';
+        } else {
+          const addrLine = `${streetEl.value.trim()}, ${numberEl.value.trim()}${compEl.value.trim() ? ` (${compEl.value.trim()})` : ''} — ${neighEl.value.trim()} — ${cityEl.value.trim()}/${stateEl.value.trim()} — CEP ${cepEl.value.trim()}`;
+          if (selectedShipping) {
+            shipCost = selectedShipping.price;
+            const prazo = selectedShipping.days > 0 ? ` (${selectedShipping.days} ${selectedShipping.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
+            deliveryText = `*Frete:* ${selectedShipping.name} — ${formatBRL(shipCost)}${prazo}\n*Endereço:* ${addrLine}`;
+          } else {
+            deliveryText = `*Frete:* a cotar nos Correios\n*Endereço:* ${addrLine}`;
+          }
+        }
+
+        const total = subtotal + shipCost;
+        let msg = `*Novo Pedido — Instituto Musicel*\n\n`;
+        msg += `*Cliente:* ${name}\n`;
+        msg += `*WhatsApp:* ${phone}\n`;
+        msg += `*E-mail:* ${email}\n`;
+        if (cpf) msg += `*CPF:* ${cpf}\n`;
+        msg += `\n*Itens:*\n${lines.join('\n')}\n\n`;
+        msg += `*Subtotal:* ${formatBRL(subtotal)}\n`;
+        msg += `${deliveryText}\n`;
+        msg += `*Pagamento preferido:* ${payment}\n`;
+        msg += `*Total estimado:* ${formatBRL(total)}`;
+        if (notes) msg += `\n\n*Observações:* ${notes}`;
+        msg += `\n\nAguardo confirmação para pagamento!`;
+
+        lastMessage = msg;
+        const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+        document.getElementById('co-preview').textContent = msg;
+        document.getElementById('co-wa-retry').setAttribute('href', waUrl);
+
+        form.classList.add('hidden');
+        successEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('co-copy-btn')?.addEventListener('click', async () => {
+        if (!lastMessage) return;
+        try {
+          await navigator.clipboard.writeText(lastMessage);
+          const btn = document.getElementById('co-copy-btn');
+          if (btn) {
+            btn.textContent = '✓ Copiado!';
+            setTimeout(() => { btn.textContent = 'Copiar texto do pedido'; }, 2200);
+          }
+        } catch {}
+      });
+
+      document.getElementById('co-clear-btn')?.addEventListener('click', () => {
+        try { localStorage.removeItem(CART_KEY); } catch {}
+        window.location.href = '/loja';
+      });
+
+      init();
+    })();
+  </script>
+</BaseLayout>
