@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta oficial do Instituto Musicel (extraída do tema original + refinamento de contraste) */
-  --color-musicel-ink: #092F37;
-  --color-musicel-deep: #103339;
-  --color-musicel-teal: #206773;
-  --color-musicel-cyan: #309AAC;
-  --color-musicel-aqua: #80BDC8;
-  --color-musicel-mint: #E7F1F0;
-  --color-musicel-mist: #F4F9F8;
+  /* Paleta REAL oficial do Instituto Musicel (extraída do CSS renderizado e da logo) */
+  --color-musicel-ink: #003891;       /* Azul Royal principal (header, footer, títulos fortes) */
+  --color-musicel-deep: #002766;      /* Azul Marinho profundo (barra superior, bandas escuras) */
+  --color-musicel-teal: #2B689C;      /* Azul Médio original da marca */
+  --color-musicel-cyan: #3D9BE9;      /* Azul Céu vibrante original */
+  --color-musicel-aqua: #8DCFE3;      /* Azul claro para detalhes e bordas ativas */
+  --color-musicel-mint: #E1F3FA;      /* Azul Gelo suave (baseado em #C8EEF5) */
+  --color-musicel-mist: #F3F8FC;      /* Fundo leve azulado para seções e cards */
 
-  /* Acentos lúdicos & artísticos da marca */
-  --color-musicel-peach: #FFC9B9;
-  --color-musicel-peach-soft: #FFE4DC;
-  --color-musicel-coral: #B85C47;
-  --color-musicel-cream: #FEF0D3;
-  --color-musicel-cream-soft: #FFF8EB;
-  --color-musicel-lavender: #D4C9FF;
-  --color-musicel-lavender-soft: #EFEBFF;
-  --color-musicel-plum: #555066;
+  /* Acentos Laranja Dourado & Coral oficiais da logo e dos botões */
+  --color-musicel-peach: #FF9F00;     /* Laranja Dourado oficial da árvore da logo (#FF9F00) */
+  --color-musicel-peach-soft: #FFF0D1;/* Dourado bem suave para fundos e badges */
+  --color-musicel-coral: #D1521A;     /* Laranja Coral acessível (contraste AA com texto branco) */
+  --color-musicel-cream: #FDE4B8;     /* Creme quente harmonizado com o dourado */
+  --color-musicel-cream-soft: #FFF8EC;/* Fundo editorial quente */
+  --color-musicel-lavender: #D5DFFF;  /* Azul lavanda claro harmonizado com #003891 */
+  --color-musicel-lavender-soft: #EEF2FF;
+  --color-musicel-plum: #2B4578;
 
-  /* Neutros quentes */
-  --color-musicel-slate: #3E5559;
-  --color-musicel-muted: #61767A;
-  --color-musicel-border: #DCE7E6;
+  /* Neutros equilibrados com o azul-cinza da tipografia da logo */
+  --color-musicel-slate: #394D63;
+  --color-musicel-muted: #5C6F82;
+  --color-musicel-border: #D5E1EC;
   --color-musicel-surface: #FFFFFF;
 
   /* Tipografia */
@@ -31,9 +31,9 @@
   --font-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
 
   /* Sombras refinadas */
-  --shadow-soft: 0 10px 30px -12px rgba(9, 47, 55, 0.12);
-  --shadow-card: 0 18px 44px -18px rgba(9, 47, 55, 0.18);
-  --shadow-glow: 0 16px 40px -12px rgba(48, 154, 172, 0.35);
+  --shadow-soft: 0 10px 30px -12px rgba(0, 56, 145, 0.14);
+  --shadow-card: 0 18px 44px -18px rgba(0, 56, 145, 0.22);
+  --shadow-glow: 0 16px 40px -12px rgba(255, 159, 0, 0.42);
 }
 
 @layer base {
@@ -68,8 +68,8 @@
       to bottom,
       transparent 0px,
       transparent 17px,
-      rgba(48, 154, 172, 0.08) 17px,
-      rgba(48, 154, 172, 0.08) 18px
+      rgba(0, 56, 145, 0.06) 17px,
+      rgba(0, 56, 145, 0.06) 18px
     );
 }
 
@@ -79,13 +79,13 @@
       to bottom,
       transparent 0px,
       transparent 21px,
-      rgba(128, 189, 200, 0.09) 21px,
-      rgba(128, 189, 200, 0.09) 22px
+      rgba(141, 207, 227, 0.12) 21px,
+      rgba(141, 207, 227, 0.12) 22px
     );
 }
 
 .bg-dot-mint {
-  background-image: radial-gradient(rgba(32, 103, 115, 0.12) 1.25px, transparent 1.25px);
+  background-image: radial-gradient(rgba(43, 104, 156, 0.12) 1.25px, transparent 1.25px);
   background-size: 22px 22px;
 }
 
@@ -102,12 +102,12 @@
   font-size: 0.9375rem;
   padding: 0.85rem 1.65rem;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
-  box-shadow: 0 12px 26px -14px rgba(9, 47, 55, 0.55);
+  box-shadow: 0 12px 26px -14px rgba(0, 56, 145, 0.5);
 }
 .btn-primary:hover {
   background-color: var(--color-musicel-teal);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-glow);
+  box-shadow: 0 14px 32px -12px rgba(43, 104, 156, 0.45);
 }
 
 .btn-accent {
@@ -117,16 +117,17 @@
   gap: 0.55rem;
   border-radius: 9999px;
   background-color: var(--color-musicel-peach);
-  color: var(--color-musicel-ink);
-  font-weight: 600;
+  color: var(--color-musicel-deep);
+  font-weight: 700;
   font-size: 0.9375rem;
   padding: 0.85rem 1.65rem;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
-  box-shadow: 0 12px 28px -14px rgba(184, 92, 71, 0.5);
+  box-shadow: 0 12px 28px -14px rgba(209, 82, 26, 0.48);
 }
 .btn-accent:hover {
-  background-color: #ffb8a2;
+  background-color: #ffae24;
   transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
 }
 
 .btn-outline {
@@ -135,8 +136,8 @@
   justify-content: center;
   gap: 0.55rem;
   border-radius: 9999px;
-  border: 1.5px solid rgba(9, 47, 55, 0.22);
-  background-color: rgba(255, 255, 255, 0.82);
+  border: 1.5px solid rgba(0, 56, 145, 0.25);
+  background-color: rgba(255, 255, 255, 0.88);
   color: var(--color-musicel-ink);
   font-weight: 600;
   font-size: 0.9375rem;
@@ -145,9 +146,9 @@
   backdrop-filter: blur(8px);
 }
 .btn-outline:hover {
-  border-color: var(--color-musicel-teal);
-  color: var(--color-musicel-teal);
-  background-color: #ffffff;
+  border-color: var(--color-musicel-ink);
+  color: var(--color-musicel-ink);
+  background-color: var(--color-musicel-mint);
   transform: translateY(-2px);
 }
 

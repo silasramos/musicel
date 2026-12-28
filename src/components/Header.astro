@@ -7,22 +7,22 @@ const visitWa = buildWhatsAppUrl(
 );
 ---
 
-<!-- Barra institucional superior -->
-<div class="hidden bg-musicel-ink text-xs text-musicel-mint/90 md:block">
+<!-- Barra institucional superior (Azul Marinho profundo) -->
+<div class="hidden bg-musicel-deep text-xs text-white/90 md:block">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-2">
     <div class="flex items-center gap-5">
       <span class="inline-flex items-center gap-1.5">
         <svg class="h-3.5 w-3.5 text-musicel-peach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         <span>Paulínia · Av. Brasília, 665</span>
       </span>
-      <span class="h-3 w-px bg-white/20"></span>
+      <span class="h-3 w-px bg-white/25"></span>
       <span>Unidade Hortolândia</span>
     </div>
     <div class="flex items-center gap-5">
       <a href={`mailto:${SITE.email}`} class="transition hover:text-musicel-peach">
         {SITE.email}
       </a>
-      <span class="h-3 w-px bg-white/20"></span>
+      <span class="h-3 w-px bg-white/25"></span>
       <a
         href={visitWa}
         target="_blank"
@@ -36,17 +36,17 @@ const visitWa = buildWhatsAppUrl(
   </div>
 </div>
 
-<!-- Header principal sticky com efeito glass -->
-<header class="sticky top-0 z-50 border-b border-musicel-border/80 bg-white/90 backdrop-blur-lg">
+<!-- Header principal sticky em Azul Royal oficial (#003891) -->
+<header class="sticky top-0 z-50 border-b border-white/15 bg-musicel-ink/96 shadow-md backdrop-blur-lg">
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-    <!-- Logo -->
-    <a href="/" class="flex shrink-0 items-center gap-2.5 group" aria-label="Instituto Musicel — Início">
+    <!-- Logo em destaque sobre fundo branco limpo -->
+    <a href="/" class="flex shrink-0 items-center rounded-2xl bg-white px-3 py-1.5 shadow-sm transition hover:scale-[1.03]" aria-label="Instituto Musicel — Início">
       <img
         src="/images/logo-musicel.webp"
         alt="Instituto Musicel"
-        class="h-12 w-auto object-contain transition duration-300 group-hover:scale-[1.03] sm:h-13"
-        width="160"
-        height="52"
+        class="h-10 w-auto object-contain sm:h-11"
+        width="148"
+        height="44"
       />
     </a>
 
@@ -65,8 +65,8 @@ const visitWa = buildWhatsAppUrl(
             class:list={[
               'rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
               isActive
-                ? 'bg-musicel-mint text-musicel-teal font-semibold'
-                : 'text-musicel-slate hover:bg-musicel-mist hover:text-musicel-ink',
+                ? 'bg-white/18 text-musicel-peach font-semibold'
+                : 'text-white/90 hover:bg-white/12 hover:text-white',
             ]}
           >
             {link.label}
@@ -81,12 +81,12 @@ const visitWa = buildWhatsAppUrl(
         type="button"
         data-open-cart
         aria-label="Abrir carrinho"
-        class="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-musicel-border bg-white text-musicel-ink transition hover:border-musicel-teal hover:bg-musicel-mint hover:text-musicel-teal cursor-pointer"
+        class="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-musicel-peach hover:bg-white/20 cursor-pointer"
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
         <span
           data-cart-count
-          class="hidden absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-musicel-coral px-1 text-[11px] font-bold text-white shadow-sm"
+          class="hidden absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-musicel-peach px-1 text-[11px] font-bold text-musicel-deep shadow-sm"
         >
           0
         </span>
@@ -96,7 +96,7 @@ const visitWa = buildWhatsAppUrl(
         href={visitWa}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden sm:inline-flex items-center gap-2 rounded-full bg-musicel-ink px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-musicel-teal"
+        class="hidden sm:inline-flex items-center gap-2 rounded-full bg-musicel-peach px-4.5 py-2.5 text-sm font-bold text-musicel-deep shadow-sm transition hover:-translate-y-0.5 hover:bg-[#ffae24]"
       >
         Agendar Visita
       </a>
@@ -108,7 +108,7 @@ const visitWa = buildWhatsAppUrl(
         aria-label="Abrir menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-musicel-border bg-white text-musicel-ink lg:hidden cursor-pointer"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white lg:hidden cursor-pointer"
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
       </button>

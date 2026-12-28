@@ -64,7 +64,7 @@ const schemas = jsonLd
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/webp" href="/images/logo-musicel.webp" />
-    <meta name="theme-color" content="#092F37" />
+    <meta name="theme-color" content="#003891" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -295,7 +295,7 @@ const schemas = jsonLd
                   checked ? 'border-musicel-teal bg-white font-semibold' : 'border-musicel-border bg-white/70 hover:bg-white'
                 }">
                   <span class="flex items-center gap-2 min-w-0">
-                    <input type="radio" name="cart-shipping-opt" value="${opt.id}" ${checked ? 'checked' : ''} class="accent-[#206773]" />
+                    <input type="radio" name="cart-shipping-opt" value="${opt.id}" ${checked ? 'checked' : ''} class="accent-[#003891]" />
                     <span class="truncate text-musicel-ink">${opt.name} <span class="font-normal text-musicel-muted">· ${prazo}</span></span>
                   </span>
                   <span class="shrink-0 font-bold text-musicel-ink">${formatBRL(opt.price)}</span>
