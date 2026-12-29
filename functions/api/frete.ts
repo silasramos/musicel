@@ -3,6 +3,7 @@ interface Env {
   SUPERFRETE_FROM_CEP?: string;
   SUPERFRETE_ENV?: 'production' | 'sandbox';
   SUPERFRETE_CONTACT_EMAIL?: string;
+  SUPERFRETE_INSURANCE?: string;
 }
 
 interface PagesContext {
@@ -12,6 +13,7 @@ interface PagesContext {
 
 interface CartItemInput {
   qty?: number;
+  price?: number;
   productType?: string;
   weight?: number;
   height?: number;
@@ -50,6 +52,21 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
+function parsePrice(value: unknown): number {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  if (typeof value === 'string') {
+    const cleaned = value.trim().replace(/[^\d.,-]/g, '');
+    if (!cleaned) return 0;
+    const normalized =
+      cleaned.includes(',') && cleaned.includes('.')
+        ? cleaned.replace(/\./g, '').replace(',', '.')
+        : cleaned.replace(',', '.');
+    const num = Number(normalized);
+    return Number.isFinite(num) ? num : 0;
+  }
+  return 0;
+}
+
 function digitsOnly(value: unknown): string {
   return String(value ?? '').replace(/\D/g, '');
 }
@@ -64,26 +81,47 @@ function computePackage(items: CartItemInput[]) {
   let totalHeight = 0;
   let maxWidth = DEFAULT_ITEM_WIDTH_CM;
   let maxLength = DEFAULT_ITEM_LENGTH_CM;
+  let hasCustomWidth = false;
+  let hasCustomLength = false;
+  let insuredValue = 0;
 
   for (const item of physicalItems) {
     const qty = Math.max(1, Math.min(50, Math.floor(Number(item.qty) || 1)));
     const w = Number(item.weight) > 0 ? Number(item.weight) : DEFAULT_ITEM_WEIGHT_KG;
     const h = Number(item.height) > 0 ? Number(item.height) : DEFAULT_ITEM_HEIGHT_CM;
-    const wi = Number(item.width) > 0 ? Number(item.width) : DEFAULT_ITEM_WIDTH_CM;
-    const l = Number(item.length) > 0 ? Number(item.length) : DEFAULT_ITEM_LENGTH_CM;
+    const hasWi = Number(item.width) > 0;
+    const hasL = Number(item.length) > 0;
+    const wi = hasWi ? Number(item.width) : DEFAULT_ITEM_WIDTH_CM;
+    const l = hasL ? Number(item.length) : DEFAULT_ITEM_LENGTH_CM;
 
     totalWeight += w * qty;
     totalHeight += h * qty;
-    if (wi > maxWidth) maxWidth = wi;
-    if (l > maxLength) maxLength = l;
+    if (hasWi) {
+      maxWidth = hasCustomWidth ? Math.max(maxWidth, wi) : wi;
+      hasCustomWidth = true;
+    } else if (!hasCustomWidth && wi > maxWidth) {
+      maxWidth = wi;
+    }
+    if (hasL) {
+      maxLength = hasCustomLength ? Math.max(maxLength, l) : l;
+      hasCustomLength = true;
+    } else if (!hasCustomLength && l > maxLength) {
+      maxLength = l;
+    }
+    if (Number(item.price) > 0) {
+      insuredValue += Number(item.price) * qty;
+    }
   }
 
   // Limites seguros exigidos pelos Correios (caixa mínima e máxima)
   return {
-    weight: Number(Math.max(0.1, Math.min(30, totalWeight)).toFixed(2)),
-    height: Math.max(1, Math.min(100, Math.ceil(totalHeight))),
-    width: Math.max(11, Math.min(100, Math.ceil(maxWidth))),
-    length: Math.max(16, Math.min(100, Math.ceil(maxLength))),
+    pkg: {
+      weight: Number(Math.max(0.1, Math.min(30, totalWeight)).toFixed(2)),
+      height: Math.max(1, Math.min(100, Math.ceil(totalHeight))),
+      width: Math.max(11, Math.min(100, Math.ceil(maxWidth))),
+      length: Math.max(16, Math.min(100, Math.ceil(maxLength))),
+    },
+    insuredValue: Number(insuredValue.toFixed(2)),
   };
 }
 
@@ -113,14 +151,15 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     ? payload.items
     : [{ productType: 'physical', qty: 1, ...(payload?.package || {}) }];
 
-  const pkg = computePackage(items);
-  if (!pkg) {
+  const computed = computePackage(items);
+  if (!computed) {
     return jsonResponse({
       ok: true,
       digitalOnly: true,
       options: [],
     });
   }
+  const { pkg, insuredValue } = computed;
 
   const token = env.SUPERFRETE_TOKEN?.trim();
   if (!token) {
@@ -142,6 +181,8 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       ? 'https://sandbox.superfrete.com'
       : 'https://api.superfrete.com';
 
+  const useInsurance = env.SUPERFRETE_INSURANCE?.trim().toLowerCase() === 'true' && insuredValue > 0;
+
   try {
     const sfRes = await fetch(`${baseUrl}/api/v0/calculator`, {
       method: 'POST',
@@ -155,6 +196,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         from: { postal_code: fromCep },
         to: { postal_code: toCep },
         services: '1,2,17', // 1=SEDEX, 2=PAC, 17=Mini Envios
+        ...(useInsurance ? { options: { insurance_value: insuredValue, own_hand: false, receipt: false } } : {}),
         package: pkg,
       }),
     });
@@ -180,14 +222,20 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     }
 
     const options = raw
-      .filter((s) => !s.error && Number(s.price ?? s.custom_price ?? 0) > 0)
-      .map((s) => ({
-        id: String(s.id),
-        name: s.name,
-        company: s.company?.name || 'Correios',
-        price: Number(Number(s.price ?? s.custom_price).toFixed(2)),
-        days: Number(s.delivery_time ?? s.custom_delivery_time ?? 0),
-      }))
+      .map((s) => {
+        const priceVal = parsePrice(s.price) || parsePrice(s.custom_price);
+        const daysVal = Number(s.delivery_time ?? s.custom_delivery_time ?? 0);
+        return {
+          error: s.error,
+          id: String(s.id),
+          name: s.name,
+          company: s.company?.name || 'Correios',
+          price: Number(priceVal.toFixed(2)),
+          days: Number.isFinite(daysVal) ? daysVal : 0,
+        };
+      })
+      .filter((s) => !s.error && s.price > 0)
+      .map(({ error: _err, ...rest }) => rest)
       .sort((a, b) => a.price - b.price);
 
     if (options.length === 0) {

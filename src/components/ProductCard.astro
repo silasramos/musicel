@@ -13,6 +13,10 @@ interface Product {
   inStock: boolean;
   tags: string[];
   image: string;
+  weight?: number;
+  height?: number;
+  width?: number;
+  length?: number;
 }
 
 interface Props {
@@ -30,6 +34,10 @@ const cartPayload = JSON.stringify({
   image: product.image,
   productType: product.productType,
   qty: 1,
+  ...(product.weight ? { weight: product.weight } : {}),
+  ...(product.height ? { height: product.height } : {}),
+  ...(product.width ? { width: product.width } : {}),
+  ...(product.length ? { length: product.length } : {}),
 });
 ---
 

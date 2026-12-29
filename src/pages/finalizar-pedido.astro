@@ -319,7 +319,7 @@ import { SITE } from '../data/site';
                 <span id="co-shipping-price" class="font-semibold text-musicel-ink">—</span>
               </div>
               <div class="flex items-center justify-between border-t border-musicel-border pt-3 text-lg font-bold text-musicel-ink">
-                <span>Total estimado</span>
+                <span id="co-total-label">Total</span>
                 <span id="co-total">R$ 0,00</span>
               </div>
             </div>
@@ -328,37 +328,52 @@ import { SITE } from '../data/site';
 
             <button
               type="submit"
-              class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1F9E5A] px-6 py-4 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#19864c] cursor-pointer"
+              id="co-submit-btn"
+              class="btn-primary mt-5 flex w-full items-center justify-center gap-2 py-4 text-sm cursor-pointer"
             >
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.89 9.89 0 0 0-8.46 15.02L2 22l5.12-1.52A9.9 9.9 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.31-1.65-.61-2.9-1.26-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"/></svg>
-              Enviar Pedido pelo WhatsApp
+              Revisar pedido e frete
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
 
             <p class="mt-3 text-center text-[11px] leading-relaxed text-musicel-muted">
-              Ao enviar, abrimos o WhatsApp oficial {SITE.whatsappDisplay} com sua ficha pronta para confirmação e pagamento.
+              Você verá o resumo com o valor do frete somado antes de confirmar o envio para o WhatsApp {SITE.whatsappDisplay}.
             </p>
           </div>
         </aside>
       </form>
 
-      <!-- Confirmação após enviar para o WhatsApp -->
-      <div id="co-success" class="hidden mx-auto max-w-2xl rounded-[2rem] border border-musicel-aqua/60 bg-white p-8 text-center shadow-card sm:p-10">
-        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-700">✓</div>
-        <h2 class="mt-5 text-2xl font-bold text-musicel-ink">Pedido pronto no WhatsApp!</h2>
-        <p class="mt-2 text-sm text-musicel-slate">
-          Sua mensagem completa já foi preparada e aberta no WhatsApp oficial do Instituto Musicel. Se a janela não abriu automaticamente, use os botões abaixo:
-        </p>
+      <!-- Etapa de revisão e confirmação explícita ANTES de abrir o WhatsApp -->
+      <div id="co-success" class="hidden mx-auto max-w-2xl rounded-[2rem] border-2 border-musicel-teal/60 bg-white p-8 shadow-card sm:p-10">
+        <div class="text-center">
+          <span id="co-confirm-badge" class="eyebrow bg-musicel-mint text-musicel-teal">Último passo · Confirmação</span>
+          <h2 id="co-confirm-title" class="mt-4 text-2xl font-bold text-musicel-ink">Confira os valores antes de enviar</h2>
+          <p id="co-confirm-subtitle" class="mt-2 text-sm text-musicel-slate">
+            Revise o subtotal, o frete e o total final abaixo. O WhatsApp só será aberto depois que você confirmar.
+          </p>
+        </div>
+
+        <div id="co-confirm-totals" class="mt-6 space-y-2 rounded-2xl border border-musicel-border bg-musicel-mist/80 p-5 text-sm"></div>
+
+        <p id="co-confirm-warn" class="hidden mt-4 rounded-xl bg-musicel-peach-soft px-4 py-3 text-xs font-semibold text-musicel-coral"></p>
 
         <pre id="co-preview" class="mt-5 max-h-60 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-musicel-border bg-musicel-mist p-4 text-left font-sans text-xs leading-relaxed text-musicel-ink"></pre>
 
         <div class="mt-6 flex flex-wrap justify-center gap-3">
-          <a id="co-wa-retry" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-[#1F9E5A] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#19864c]">
-            Abrir WhatsApp novamente
+          <button type="button" id="co-back-btn" class="btn-outline py-3 text-sm cursor-pointer">
+            ← Voltar e editar
+          </button>
+          <a id="co-wa-retry" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-[#1F9E5A] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#19864c]">
+            <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.89 9.89 0 0 0-8.46 15.02L2 22l5.12-1.52A9.9 9.9 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.31-1.65-.61-2.9-1.26-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"/></svg>
+            <span id="co-wa-retry-label">Confirmar e enviar no WhatsApp</span>
           </a>
-          <button type="button" id="co-copy-btn" class="btn-outline py-3 text-sm cursor-pointer">
+        </div>
+
+        <div class="mt-4 flex flex-wrap justify-center gap-3">
+          <button type="button" id="co-copy-btn" class="text-xs font-semibold text-musicel-teal hover:underline cursor-pointer">
             Copiar texto do pedido
           </button>
-          <button type="button" id="co-clear-btn" class="btn-outline py-3 text-sm cursor-pointer">
+          <span class="text-musicel-muted" aria-hidden="true">·</span>
+          <button type="button" id="co-clear-btn" class="text-xs font-semibold text-musicel-muted hover:text-musicel-coral hover:underline cursor-pointer">
             Limpar carrinho e voltar à loja
           </button>
         </div>
@@ -370,6 +385,7 @@ import { SITE } from '../data/site';
     (function () {
       const CART_KEY = 'musicel_cart_v1';
       const CEP_KEY = 'musicel_cep_v1';
+      const SHIPPING_KEY = 'musicel_shipping_v1';
 
       const form = document.getElementById('co-form');
       const emptyEl = document.getElementById('co-empty');
@@ -382,6 +398,7 @@ import { SITE } from '../data/site';
       const savingsEl = document.getElementById('co-savings');
       const shipLabelEl = document.getElementById('co-shipping-label');
       const shipPriceEl = document.getElementById('co-shipping-price');
+      const totalLabelEl = document.getElementById('co-total-label');
       const totalEl = document.getElementById('co-total');
       const errorEl = document.getElementById('co-error');
 
@@ -415,7 +432,44 @@ import { SITE } from '../data/site';
       let deliveryMode = 'correios';
       let shippingOptions = [];
       let selectedShipping = null;
+      let lastShippingError = '';
+      let lastShippingCep = '';
       let lastMessage = '';
+
+      function getCartSig(items) {
+        return items
+          .filter((i) => i.productType === 'physical')
+          .map((i) => `${i.slug}:${i.qty}`)
+          .sort()
+          .join('|');
+      }
+
+      function saveShippingState(cep, options, selected) {
+        try {
+          if (!cep || !options || !options.length || !selected) {
+            localStorage.removeItem(SHIPPING_KEY);
+            return;
+          }
+          localStorage.setItem(
+            SHIPPING_KEY,
+            JSON.stringify({ cep, sig: getCartSig(cart), options, selectedId: selected.id })
+          );
+        } catch {}
+      }
+
+      function loadShippingState(cep) {
+        try {
+          const raw = localStorage.getItem(SHIPPING_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.sig !== getCartSig(cart) || (cep && parsed.cep !== cep)) return null;
+          if (!Array.isArray(parsed.options) || !parsed.options.length) return null;
+          const sel = parsed.options.find((o) => o.id === parsed.selectedId) || parsed.options[0];
+          return { cep: parsed.cep, options: parsed.options, selected: sel };
+        } catch {
+          return null;
+        }
+      }
 
       function formatBRL(v) {
         return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -490,19 +544,23 @@ import { SITE } from '../data/site';
           shipLabelEl.textContent = 'Entrega digital (PDF)';
           shipPriceEl.textContent = 'Grátis';
           shipPriceEl.className = 'font-semibold text-emerald-700';
+          if (totalLabelEl) totalLabelEl.textContent = 'Total';
         } else if (deliveryMode === 'retirada') {
           shipLabelEl.textContent = 'Retirada em Paulínia';
           shipPriceEl.textContent = 'Grátis';
           shipPriceEl.className = 'font-semibold text-emerald-700';
+          if (totalLabelEl) totalLabelEl.textContent = 'Total';
         } else if (selectedShipping) {
           shippingCost = selectedShipping.price;
           shipLabelEl.textContent = `Frete (${selectedShipping.name})`;
           shipPriceEl.textContent = formatBRL(shippingCost);
           shipPriceEl.className = 'font-semibold text-musicel-ink';
+          if (totalLabelEl) totalLabelEl.textContent = 'Total com frete';
         } else {
           shipLabelEl.textContent = 'Frete (Correios)';
           shipPriceEl.textContent = 'A calcular';
-          shipPriceEl.className = 'font-semibold text-musicel-muted';
+          shipPriceEl.className = 'font-semibold text-musicel-coral';
+          if (totalLabelEl) totalLabelEl.textContent = 'Subtotal (sem frete)';
         }
 
         const savings = regularTotal - subtotal;
@@ -567,10 +625,13 @@ import { SITE } from '../data/site';
         cepStatus.className = 'text-xs text-musicel-muted pb-2.5';
 
         shipBox.classList.remove('hidden');
-        shipMsg.textContent = 'Consultando Correios (SuperFrete)...';
+        shipMsg.textContent = 'Consultando Correios...';
         shipMsg.className = 'mt-1.5 text-xs text-musicel-muted';
         shippingOptions = [];
         selectedShipping = null;
+        lastShippingError = '';
+        lastShippingCep = cep;
+        saveShippingState('', [], null);
         renderShippingOptions();
         updateTotals();
 
@@ -583,7 +644,15 @@ import { SITE } from '../data/site';
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             cep,
-            items: cart.map((i) => ({ productType: i.productType, qty: i.qty })),
+            items: cart.map((i) => ({
+              productType: i.productType,
+              qty: i.qty,
+              price: i.price,
+              ...(Number(i.weight) > 0 ? { weight: Number(i.weight) } : {}),
+              ...(Number(i.height) > 0 ? { height: Number(i.height) } : {}),
+              ...(Number(i.width) > 0 ? { width: Number(i.width) } : {}),
+              ...(Number(i.length) > 0 ? { length: Number(i.length) } : {}),
+            })),
           }),
         })
           .then((r) => r.json())
@@ -607,13 +676,19 @@ import { SITE } from '../data/site';
         if (frete && frete.ok && Array.isArray(frete.options) && frete.options.length > 0) {
           shippingOptions = frete.options;
           selectedShipping = frete.options[0];
-          shipMsg.textContent = 'Selecione a modalidade desejada:';
-          shipMsg.className = 'mt-1.5 text-xs text-musicel-muted';
+          lastShippingError = '';
+          saveShippingState(cep, shippingOptions, selectedShipping);
+          shipMsg.textContent = 'Selecione a modalidade desejada — o valor já foi somado no resumo:';
+          shipMsg.className = 'mt-1.5 text-xs font-medium text-emerald-700';
           renderShippingOptions();
         } else {
-          shipMsg.textContent =
-            (frete && frete.error) ||
-            'Não foi possível cotar o frete automaticamente — envie o pedido que confirmaremos o valor pelo WhatsApp.';
+          const errMsg =
+            frete && frete.code === 'NOT_CONFIGURED'
+              ? 'Cálculo automático indisponível no momento. Na revisão você poderá confirmar o envio para cotarmos o frete pelo WhatsApp.'
+              : (frete && frete.error) ||
+                'Não foi possível cotar o frete automaticamente. Na revisão você poderá confirmar o envio para cotarmos pelo WhatsApp.';
+          lastShippingError = errMsg;
+          shipMsg.textContent = errMsg;
           shipMsg.className = 'mt-1.5 text-xs font-medium text-musicel-coral';
         }
 
@@ -667,10 +742,20 @@ import { SITE } from '../data/site';
         syncDeliveryVisibility();
 
         try {
-          const savedCep = localStorage.getItem(CEP_KEY);
+          const savedCep = (localStorage.getItem(CEP_KEY) || '').replace(/\D/g, '');
           if (savedCep && hasPhysical) {
             cepEl.value = maskCep(savedCep);
-            if (savedCep.replace(/\D/g, '').length === 8) {
+            const restored = loadShippingState(savedCep);
+            if (restored) {
+              shippingOptions = restored.options;
+              selectedShipping = restored.selected;
+              lastShippingCep = restored.cep;
+              shipBox.classList.remove('hidden');
+              shipMsg.textContent = 'Frete já calculado — você pode alterar a opção abaixo:';
+              shipMsg.className = 'mt-1.5 text-xs font-medium text-emerald-700';
+              renderShippingOptions();
+              updateTotals();
+            } else if (savedCep.length === 8) {
               lookupCep();
             }
           }
@@ -683,7 +768,16 @@ import { SITE } from '../data/site';
       stateEl.addEventListener('input', () => { stateEl.value = stateEl.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2); });
       cepEl.addEventListener('input', () => {
         cepEl.value = maskCep(cepEl.value);
-        if (cepEl.value.replace(/\D/g, '').length === 8 && hasPhysical && deliveryMode === 'correios') {
+        const digits = cepEl.value.replace(/\D/g, '');
+        if (digits !== lastShippingCep) {
+          selectedShipping = null;
+          shippingOptions = [];
+          lastShippingError = '';
+          saveShippingState('', [], null);
+          renderShippingOptions();
+          updateTotals();
+        }
+        if (digits.length === 8 && hasPhysical && deliveryMode === 'correios') {
           lookupCep();
         }
       });
@@ -704,13 +798,14 @@ import { SITE } from '../data/site';
           const found = shippingOptions.find((o) => o.id === t.value);
           if (found) {
             selectedShipping = found;
+            saveShippingState(cepEl.value.replace(/\D/g, '') || lastShippingCep, shippingOptions, selectedShipping);
             renderShippingOptions();
             updateTotals();
           }
         }
       });
 
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         clearError();
 
@@ -734,6 +829,16 @@ import { SITE } from '../data/site';
           if (!neighEl.value.trim()) return showError('Informe o bairro.', neighEl);
           if (!cityEl.value.trim()) return showError('Informe a cidade.', cityEl);
           if (stateEl.value.trim().length !== 2) return showError('Informe a UF (ex.: SP).', stateEl);
+
+          // Se ainda não cotou o frete para este CEP, cota primeiro e mostra o valor na tela!
+          const cepDigits = cepEl.value.replace(/\D/g, '');
+          if (!selectedShipping && (!lastShippingError || lastShippingCep !== cepDigits)) {
+            await lookupCep();
+            if (selectedShipping) {
+              shipBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return showError('Confira e escolha o valor do frete acima. Depois clique novamente em "Revisar pedido e frete".', null);
+            }
+          }
         } else if (cpf && !isValidCpf(cpf)) {
           return showError('O CPF informado parece inválido.', cpfEl);
         }
@@ -749,18 +854,49 @@ import { SITE } from '../data/site';
 
         let shipCost = 0;
         let deliveryText = '';
+        const confirmTotalsEl = document.getElementById('co-confirm-totals');
+        const confirmWarnEl = document.getElementById('co-confirm-warn');
+        const confirmBtnLabel = document.getElementById('co-wa-retry-label');
+        let totalsHtml = '';
+        let warnText = '';
+        let btnText = 'Confirmar e enviar no WhatsApp';
+
         if (!hasPhysical) {
           deliveryText = '*Entrega:* Digital (PDF) por WhatsApp / e-mail — *Grátis*';
+          totalsHtml = `
+            <div class="flex justify-between text-musicel-slate"><span>Subtotal dos produtos (Digital PDF)</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+            <div class="flex justify-between text-musicel-slate"><span>Frete</span><strong class="text-emerald-700">Grátis</strong></div>
+            <div class="flex justify-between border-t border-musicel-border pt-2.5 text-lg font-bold text-musicel-ink"><span>Total</span><span>${formatBRL(subtotal)}</span></div>
+          `;
         } else if (deliveryMode === 'retirada') {
           deliveryText = '*Entrega:* Retirada na Unidade Paulínia (Av. Brasília, 665) — *Grátis*';
+          totalsHtml = `
+            <div class="flex justify-between text-musicel-slate"><span>Subtotal dos produtos</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+            <div class="flex justify-between text-musicel-slate"><span>Retirada em Paulínia (Av. Brasília, 665)</span><strong class="text-emerald-700">Grátis</strong></div>
+            <div class="flex justify-between border-t border-musicel-border pt-2.5 text-lg font-bold text-musicel-ink"><span>Total</span><span>${formatBRL(subtotal)}</span></div>
+          `;
         } else {
           const addrLine = `${streetEl.value.trim()}, ${numberEl.value.trim()}${compEl.value.trim() ? ` (${compEl.value.trim()})` : ''} — ${neighEl.value.trim()} — ${cityEl.value.trim()}/${stateEl.value.trim()} — CEP ${cepEl.value.trim()}`;
           if (selectedShipping) {
             shipCost = selectedShipping.price;
             const prazo = selectedShipping.days > 0 ? ` (${selectedShipping.days} ${selectedShipping.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
             deliveryText = `*Frete:* ${selectedShipping.name} — ${formatBRL(shipCost)}${prazo}\n*Endereço:* ${addrLine}`;
+            totalsHtml = `
+              <div class="flex justify-between text-musicel-slate"><span>Subtotal dos produtos</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+              <div class="flex justify-between gap-2 text-musicel-slate"><span>Frete (${selectedShipping.name}${prazo})</span><strong class="shrink-0 text-musicel-ink">${formatBRL(shipCost)}</strong></div>
+              <div class="text-xs text-musicel-muted">${addrLine}</div>
+              <div class="flex justify-between border-t border-musicel-border pt-2.5 text-lg font-bold text-musicel-ink"><span>Total com frete</span><span>${formatBRL(subtotal + shipCost)}</span></div>
+            `;
           } else {
             deliveryText = `*Frete:* a cotar nos Correios\n*Endereço:* ${addrLine}`;
+            totalsHtml = `
+              <div class="flex justify-between text-musicel-slate"><span>Subtotal dos produtos</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+              <div class="flex justify-between text-musicel-slate"><span>Frete (Correios)</span><strong class="text-musicel-coral">A cotar no WhatsApp</strong></div>
+              <div class="text-xs text-musicel-muted">${addrLine}</div>
+              <div class="flex justify-between border-t border-musicel-border pt-2.5 text-lg font-bold text-musicel-ink"><span>Subtotal (sem frete)</span><span>${formatBRL(subtotal)}</span></div>
+            `;
+            warnText = lastShippingError || 'O valor do frete ainda não foi calculado. Se preferir, confirme abaixo para enviarmos e cotarmos o frete no WhatsApp.';
+            btnText = 'Confirmar envio (cotar frete no WhatsApp)';
           }
         }
 
@@ -774,7 +910,11 @@ import { SITE } from '../data/site';
         msg += `*Subtotal:* ${formatBRL(subtotal)}\n`;
         msg += `${deliveryText}\n`;
         msg += `*Pagamento preferido:* ${payment}\n`;
-        msg += `*Total estimado:* ${formatBRL(total)}`;
+        msg += selectedShipping
+          ? `*Total com frete:* ${formatBRL(total)}`
+          : hasPhysical && deliveryMode === 'correios'
+            ? `*Total estimado (sem frete):* ${formatBRL(subtotal)}`
+            : `*Total:* ${formatBRL(total)}`;
         if (notes) msg += `\n\n*Observações:* ${notes}`;
         msg += `\n\nAguardo confirmação para pagamento!`;
 
@@ -782,12 +922,28 @@ import { SITE } from '../data/site';
         const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
         document.getElementById('co-preview').textContent = msg;
         document.getElementById('co-wa-retry').setAttribute('href', waUrl);
+        if (confirmTotalsEl) confirmTotalsEl.innerHTML = totalsHtml;
+        if (confirmWarnEl) {
+          if (warnText) {
+            confirmWarnEl.textContent = warnText;
+            confirmWarnEl.classList.remove('hidden');
+          } else {
+            confirmWarnEl.classList.add('hidden');
+          }
+        }
+        if (confirmBtnLabel) confirmBtnLabel.textContent = btnText;
 
         form.classList.add('hidden');
         form.classList.remove('grid');
         successEl.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('co-back-btn')?.addEventListener('click', () => {
+        successEl.classList.add('hidden');
+        form.classList.remove('hidden');
+        form.classList.add('grid');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
       document.getElementById('co-copy-btn')?.addEventListener('click', async () => {
@@ -803,7 +959,10 @@ import { SITE } from '../data/site';
       });
 
       document.getElementById('co-clear-btn')?.addEventListener('click', () => {
-        try { localStorage.removeItem(CART_KEY); } catch {}
+        try {
+          localStorage.removeItem(CART_KEY);
+          localStorage.removeItem(SHIPPING_KEY);
+        } catch {}
         window.location.href = '/loja';
       });
 

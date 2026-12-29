@@ -15,6 +15,20 @@ const { product } = Astro.props;
 const currentPrice = product.salePrice ?? product.price;
 const isPhysical = product.productType === 'physical';
 const gallery = product.images?.length ? product.images : [product.image];
+const absoluteGallery = gallery.map((img) =>
+  img.startsWith('http') ? img : new URL(img, SITE.url).toString()
+);
+
+const cleanDescription = product.description.replace(/\s+/g, ' ').trim();
+const isSharedDescription =
+  products.filter((p) => p.description.replace(/\s+/g, ' ').trim().slice(0, 120) === cleanDescription.slice(0, 120)).length > 1;
+const rawMetaSource = isSharedDescription
+  ? `${product.name} — ${cleanDescription}`
+  : cleanDescription;
+const metaDescription =
+  rawMetaSource.length > 158
+    ? `${rawMetaSource.slice(0, 155).replace(/\s+\S*$/, '')}…`
+    : rawMetaSource;
 
 const related = products
   .filter((p) => p.slug !== product.slug && p.category === product.category)
@@ -32,40 +46,68 @@ const cartPayload = JSON.stringify({
   image: product.image,
   productType: product.productType,
   qty: 1,
+  ...(product.weight ? { weight: product.weight } : {}),
+  ...(product.height ? { height: product.height } : {}),
+  ...(product.width ? { width: product.width } : {}),
+  ...(product.length ? { length: product.length } : {}),
 });
 
-const productSchema = {
+const shippingItemPayload = {
+  productType: 'physical',
+  qty: 1,
+  price: currentPrice,
+  ...(product.weight ? { weight: product.weight } : {}),
+  ...(product.height ? { height: product.height } : {}),
+  ...(product.width ? { width: product.width } : {}),
+  ...(product.length ? { length: product.length } : {}),
+};
+
+const productUrl = `${SITE.url}/produto/${product.slug}/`;
+const productSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: product.name,
-  image: gallery,
-  description: product.description,
+  image: absoluteGallery,
+  description: cleanDescription,
   brand: { '@type': 'Brand', name: SITE.name },
-  offers: {
-    '@type': 'Offer',
-    url: `${SITE.url}/produto/${product.slug}`,
-    priceCurrency: 'BRL',
-    price: currentPrice.toFixed(2),
-    availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-  },
+  category: product.category,
+  ...(currentPrice > 0
+    ? {
+        offers: {
+          '@type': 'Offer',
+          url: productUrl,
+          priceCurrency: 'BRL',
+          price: currentPrice.toFixed(2),
+          availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        },
+      }
+    : {}),
 };
+
+const breadcrumbs = [
+  { name: 'Início', href: '/' },
+  { name: 'Loja', href: '/loja' },
+  { name: product.name, href: `/produto/${product.slug}` },
+];
 ---
 
 <BaseLayout
   title={`${product.name} | Loja Instituto Musicel`}
-  description={product.description}
+  description={metaDescription}
   image={product.image}
+  ogType="product"
+  breadcrumbs={breadcrumbs}
   jsonLd={productSchema}
 >
-  <section class="border-b border-musicel-border bg-musicel-mist/60 py-4">
+  <nav aria-label="Navegação estrutural" class="border-b border-musicel-border bg-musicel-mist/60 py-4">
     <div class="mx-auto flex max-w-7xl items-center gap-2 px-6 text-xs text-musicel-muted">
       <a href="/" class="hover:text-musicel-teal">Início</a>
-      <span>/</span>
+      <span aria-hidden="true">/</span>
       <a href="/loja" class="hover:text-musicel-teal">Loja</a>
-      <span>/</span>
-      <span class="truncate font-medium text-musicel-ink">{product.name}</span>
+      <span aria-hidden="true">/</span>
+      <span class="truncate font-medium text-musicel-ink" aria-current="page">{product.name}</span>
     </div>
-  </section>
+  </nav>
 
   <section class="py-12 lg:py-16">
     <div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-12">
@@ -76,6 +118,8 @@ const productSchema = {
             id="main-product-img"
             src={gallery[0]}
             alt={product.name}
+            loading="eager"
+            fetchpriority="high"
             class="aspect-square w-full object-cover"
           />
         </div>
@@ -236,7 +280,7 @@ const productSchema = {
     )}
   </section>
 
-  <script is:inline>
+  <script is:inline define:vars={{ shippingItemPayload }}>
     (function () {
       const mainImg = document.getElementById('main-product-img');
       const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
@@ -294,7 +338,7 @@ const productSchema = {
           const res = await fetch('/api/frete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cep, items: [{ productType: 'physical', qty: 1 }] }),
+            body: JSON.stringify({ cep, items: [shippingItemPayload] }),
           });
           const data = await res.json();
           if (!data.ok || !Array.isArray(data.options) || data.options.length === 0) {

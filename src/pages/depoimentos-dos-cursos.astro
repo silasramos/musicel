@@ -9,6 +9,10 @@ const wa = buildWhatsAppUrl('Olá! Vi os depoimentos no site e gostaria de saber
 <BaseLayout
   title="Depoimentos | Instituto Musicel"
   description="Relatos reais de alunos, educadores e participantes dos cursos e encontros do Instituto Musicel."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Depoimentos', href: '/depoimentos-dos-cursos' },
+  ]}
 >
   <PageHero
     eyebrow="Depoimentos"
@@ -26,7 +30,7 @@ const wa = buildWhatsAppUrl('Olá! Vi os depoimentos no site e gostaria de saber
             <div>
               <div class="flex items-center justify-between">
                 <span class="font-serif text-5xl leading-none text-musicel-peach">“</span>
-                <div class="flex gap-0.5 text-amber-400">★★★★★</div>
+                <div class="flex gap-0.5 text-amber-400" aria-hidden="true">★★★★★</div>
               </div>
               <blockquote class="mt-4 text-sm leading-relaxed text-musicel-slate">{t.quote}</blockquote>
             </div>
@@ -45,7 +49,7 @@ const wa = buildWhatsAppUrl('Olá! Vi os depoimentos no site e gostaria de saber
 
       <div class="mt-16 overflow-hidden rounded-[2rem] bg-musicel-ink text-white shadow-card lg:grid lg:grid-cols-12">
         <div class="lg:col-span-5">
-          <img src="/images/testimonials-bg.webp" alt="Alunos aprendendo música no Instituto Musicel" class="h-full w-full object-cover" loading="lazy" />
+          <img src="/images/testimonials-bg.webp" alt="Alunos aprendendo música no Instituto Musicel" width="620" height="330" class="h-full w-full object-cover" loading="lazy" />
         </div>
         <div class="flex flex-col justify-center p-8 sm:p-12 lg:col-span-7">
           <h2 class="text-2xl font-bold sm:text-3xl">Pronto para viver essa experiência?</h2>

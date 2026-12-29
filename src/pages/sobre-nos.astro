@@ -9,6 +9,10 @@ const wa = buildWhatsAppUrl('Olá! Gostaria de conhecer o Instituto Musicel pess
 <BaseLayout
   title="Nossa História | Instituto Musicel"
   description="Conheça a trajetória do Instituto Musicel, fundado em 1993 em Ilha Solteira e referência em educação musical, artes e desenvolvimento humano em Paulínia e Hortolândia."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Nossa História', href: '/sobre-nos' },
+  ]}
 >
   <PageHero
     eyebrow="Nossa História"
@@ -51,11 +55,11 @@ const wa = buildWhatsAppUrl('Olá! Gostaria de conhecer o Instituto Musicel pess
 
       <div class="space-y-5 lg:col-span-5">
         <div class="overflow-hidden rounded-[2rem] border-4 border-white shadow-card">
-          <img src="/images/school-front.webp" alt="Instituto Musicel em Paulínia" class="aspect-[4/3] w-full object-cover" />
+          <img src="/images/school-front.webp" alt="Instituto Musicel em Paulínia" width="1087" height="800" class="aspect-[4/3] w-full object-cover" />
         </div>
         <div class="grid grid-cols-2 gap-4">
-          <img src="/images/about-2.webp" alt="Atividades artísticas no Musicel" class="aspect-square w-full rounded-2xl object-cover shadow-soft" loading="lazy" />
-          <img src="/images/about-3.webp" alt="Vivência musical em grupo" class="aspect-square w-full rounded-2xl object-cover shadow-soft" loading="lazy" />
+          <img src="/images/about-2.webp" alt="Atividades artísticas no Musicel" width="1000" height="750" class="aspect-square w-full rounded-2xl object-cover shadow-soft" loading="lazy" />
+          <img src="/images/about-3.webp" alt="Vivência musical em grupo" width="1000" height="594" class="aspect-square w-full rounded-2xl object-cover shadow-soft" loading="lazy" />
         </div>
       </div>
     </div>

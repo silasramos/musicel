@@ -9,6 +9,10 @@ const wa = buildWhatsAppUrl('Olá! Gostaria de falar com a equipe pedagógica do
 <BaseLayout
   title="Equipe | Instituto Musicel"
   description="Conheça a direção pedagógica e geral do Instituto Musicel, responsável por unir ciência, música e arte desde 1993."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Equipe', href: '/equipe' },
+  ]}
 >
   <PageHero
     eyebrow="Quem faz acontecer"
@@ -27,6 +31,8 @@ const wa = buildWhatsAppUrl('Olá! Gostaria de falar com a equipe pedagógica do
               <img
                 src={member.image}
                 alt={`${member.name} — ${member.role}`}
+                width="700"
+                height="700"
                 class="h-full w-full object-cover object-top"
               />
             </div>

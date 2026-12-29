@@ -9,6 +9,10 @@ const wa = buildWhatsAppUrl('Olá! Vim pela página de contato do Instituto Musi
 <BaseLayout
   title="Contato | Instituto Musicel"
   description="Entre em contato com o Instituto Musicel em Paulínia (Av. Brasília, 665) e Hortolândia. WhatsApp (19) 98194-4278 e e-mail institutomusicel@gmail.com."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Contato', href: '/contato' },
+  ]}
 >
   <PageHero
     eyebrow="Fale conosco"

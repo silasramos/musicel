@@ -2,7 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Página não encontrada | Instituto Musicel">
+<BaseLayout
+  title="Página não encontrada | Instituto Musicel"
+  description="A página que você procura não foi encontrada no site do Instituto Musicel. Volte para a página inicial ou visite nossa loja pedagógica."
+  noindex={true}
+>
   <section class="relative overflow-hidden py-24 lg:py-32">
     <div class="bg-staff-pattern pointer-events-none absolute inset-0 opacity-60"></div>
     <div class="relative mx-auto max-w-2xl px-6 text-center">

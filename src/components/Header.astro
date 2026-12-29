@@ -45,8 +45,8 @@ const visitWa = buildWhatsAppUrl(
         src="/images/logo-musicel-v2.webp"
         alt="Instituto Musicel"
         class="h-18 w-auto object-contain sm:h-24"
-        width="110"
-        height="96"
+        width="285"
+        height="248"
       />
     </a>
 
@@ -117,7 +117,7 @@ const visitWa = buildWhatsAppUrl(
 
   <!-- Gaveta de navegação mobile -->
   <div id="mobile-menu" class="hidden max-h-[calc(100vh-6rem)] overflow-y-auto border-t border-musicel-border bg-white lg:hidden">
-    <nav class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
+    <nav aria-label="Navegação mobile" class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
       {NAV_LINKS.map((link) => {
         const isActive =
           link.href === '/' ? currentPath === '/' : currentPath.startsWith(link.href);

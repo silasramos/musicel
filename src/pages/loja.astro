@@ -13,6 +13,10 @@ const physicalCount = products.filter((p) => p.productType === 'physical').lengt
 <BaseLayout
   title="Loja Pedagógica | Apostilas, Kits e Jogos | Instituto Musicel"
   description="Catálogo completo com 72 materiais pedagógicos do Instituto Musicel: apostilas, kits musicais, jogos em PDF e impressos. Monte seu carrinho e finalize direto no WhatsApp."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Loja Pedagógica', href: '/loja' },
+  ]}
 >
   <PageHero
     eyebrow="Loja Pedagógica · Checkout via WhatsApp"
@@ -107,6 +111,7 @@ const physicalCount = products.filter((p) => p.productType === 'physical').lengt
       </div>
 
       <!-- Grid de produtos -->
+      <h2 class="sr-only">Catálogo de materiais pedagógicos</h2>
       <div id="store-grid" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {products.map((product) => (
           <ProductCard product={product} />

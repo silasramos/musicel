@@ -9,6 +9,10 @@ const wa = buildWhatsAppUrl('Olá! Gostaria de informações sobre as aulas de D
 <BaseLayout
   title="Dança & Expressão | Instituto Musicel"
   description="Aulas de dança e expressão corporal no Instituto Musicel — ritmo, coordenação, criatividade e bem-estar em Paulínia e Hortolândia."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Dança e Expressão', href: '/teatro' },
+  ]}
 >
   <PageHero
     eyebrow="Artes & Movimento"
@@ -26,7 +30,7 @@ const wa = buildWhatsAppUrl('Olá! Gostaria de informações sobre as aulas de D
   <section class="py-16 lg:py-24">
     <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-12">
       <div class="lg:col-span-6">
-        <img src="/images/music-2.webp" alt="Expressão corporal e artes no Instituto Musicel" class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card" />
+        <img src="/images/music-2.webp" alt="Expressão corporal e artes no Instituto Musicel" width="1000" height="562" class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card" />
       </div>
       <div class="space-y-4 lg:col-span-6">
         <h2 class="text-2xl font-bold text-musicel-ink sm:text-3xl">Benefícios que vão além do palco</h2>

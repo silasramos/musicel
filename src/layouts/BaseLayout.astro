@@ -6,10 +6,17 @@ import CartDrawer from '../components/CartDrawer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import { SITE } from '../data/site';
 
+interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  ogType?: 'website' | 'product';
+  breadcrumbs?: BreadcrumbItem[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
 }
@@ -18,18 +25,26 @@ const {
   title = `${SITE.name} | Escola de Música, Artes e Clínica em Paulínia e Hortolândia`,
   description = SITE.description,
   image = '/images/og-musicel.webp',
+  ogType = 'website',
+  breadcrumbs,
   jsonLd,
   noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, SITE.url);
 const ogImageURL = image.startsWith('http') ? image : new URL(image, SITE.url).toString();
+const isDefaultOgImage = image === '/images/og-musicel.webp';
+const isWebpOgImage = ogImageURL.toLowerCase().endsWith('.webp');
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+
+const orgId = `${SITE.url}/#organization`;
 
 const baseSchema = {
   '@context': 'https://schema.org',
   '@type': 'MusicSchool',
+  '@id': orgId,
   name: SITE.name,
-  url: SITE.url,
+  url: `${SITE.url}/`,
   logo: `${SITE.url}/images/logo-musicel-v2.webp`,
   image: `${SITE.url}/images/school-front.webp`,
   description: SITE.description,
@@ -47,11 +62,44 @@ const baseSchema = {
   sameAs: [SITE.social.instagram, SITE.social.facebook, SITE.social.youtube],
 };
 
-const schemas = jsonLd
-  ? Array.isArray(jsonLd)
-    ? [baseSchema, ...jsonLd]
-    : [baseSchema, jsonLd]
-  : [baseSchema];
+const websiteSchema = isHome
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${SITE.url}/#website`,
+      url: `${SITE.url}/`,
+      name: SITE.name,
+      description: SITE.description,
+      inLanguage: 'pt-BR',
+      publisher: { '@id': orgId },
+    }
+  : null;
+
+const breadcrumbSchema =
+  breadcrumbs && breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => {
+          const normalizedHref =
+            item.href === '/' ? '/' : item.href.endsWith('/') ? item.href : `${item.href}/`;
+          return {
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: item.name,
+            item: new URL(normalizedHref, SITE.url).toString(),
+          };
+        }),
+      }
+    : null;
+
+const schemas: Record<string, unknown>[] = [baseSchema];
+if (websiteSchema) schemas.push(websiteSchema);
+if (breadcrumbSchema) schemas.push(breadcrumbSchema);
+if (jsonLd) {
+  if (Array.isArray(jsonLd)) schemas.push(...jsonLd);
+  else schemas.push(jsonLd);
+}
 ---
 
 <!doctype html>
@@ -62,7 +110,7 @@ const schemas = jsonLd
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={canonicalURL} />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-v3.png" />
     <link rel="icon" type="image/webp" sizes="192x192" href="/favicon-v3.webp" />
@@ -70,19 +118,24 @@ const schemas = jsonLd
     <meta name="theme-color" content="#003891" />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
+    {!noindex && <meta property="og:url" content={canonicalURL} />}
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:alt" content={isDefaultOgImage ? SITE.name : title} />
+    {isWebpOgImage && <meta property="og:image:type" content="image/webp" />}
+    {isDefaultOgImage && <meta property="og:image:width" content="890" />}
+    {isDefaultOgImage && <meta property="og:image:height" content="630" />}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={isDefaultOgImage ? SITE.name : title} />
 
     <!-- Fontes oficiais: Poppins + Libre Baskerville -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -201,6 +254,10 @@ const schemas = jsonLd
               image: item.image || '',
               productType: item.productType || 'digital',
               qty: item.qty || 1,
+              ...(Number(item.weight) > 0 ? { weight: Number(item.weight) } : {}),
+              ...(Number(item.height) > 0 ? { height: Number(item.height) } : {}),
+              ...(Number(item.width) > 0 ? { width: Number(item.width) } : {}),
+              ...(Number(item.length) > 0 ? { length: Number(item.length) } : {}),
             });
           }
           writeCart(cart);
@@ -222,9 +279,47 @@ const schemas = jsonLd
         }
 
         const CEP_KEY = 'musicel_cep_v1';
+        const SHIPPING_KEY = 'musicel_shipping_v1';
         let selectedShipping = null;
         let shippingOptions = [];
         let lastCartSig = '';
+        let lastShippingError = '';
+        let lastShippingCep = '';
+
+        function saveShippingState(cep, sig, options, selected) {
+          try {
+            if (!cep || !options || !options.length || !selected) {
+              localStorage.removeItem(SHIPPING_KEY);
+              return;
+            }
+            localStorage.setItem(
+              SHIPPING_KEY,
+              JSON.stringify({ cep, sig, options, selectedId: selected.id })
+            );
+          } catch {}
+        }
+
+        function loadShippingState(sig, cep) {
+          try {
+            const raw = localStorage.getItem(SHIPPING_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || parsed.sig !== sig || (cep && parsed.cep !== cep)) return null;
+            if (!Array.isArray(parsed.options) || !parsed.options.length) return null;
+            const sel =
+              parsed.options.find((o) => o.id === parsed.selectedId) || parsed.options[0];
+            return { cep: parsed.cep, options: parsed.options, selected: sel };
+          } catch {
+            return null;
+          }
+        }
+
+        function hideConfirmBox() {
+          const confirmBox = document.getElementById('cart-confirm-box');
+          const actionBtns = document.getElementById('cart-action-buttons');
+          if (confirmBox) confirmBox.classList.add('hidden');
+          if (actionBtns) actionBtns.classList.remove('hidden');
+        }
 
         function maskCep(raw) {
           const d = String(raw || '').replace(/\D/g, '').slice(0, 8);
@@ -241,6 +336,8 @@ const schemas = jsonLd
 
         function updateTotals() {
           const cart = readCart();
+          const productsSubEl = document.getElementById('cart-products-subtotal');
+          const totalLabelEl = document.getElementById('cart-total-label');
           const subtotalEl = document.getElementById('cart-subtotal');
           const savingsRow = document.getElementById('cart-savings-row');
           const savingsEl = document.getElementById('cart-savings');
@@ -259,16 +356,32 @@ const schemas = jsonLd
           const activeShip = hasPhysical ? selectedShipping : null;
           const total = subtotal + (activeShip ? activeShip.price : 0);
 
+          if (productsSubEl) productsSubEl.textContent = formatBRL(subtotal);
           if (subtotalEl) subtotalEl.textContent = formatBRL(total);
+
+          if (totalLabelEl) {
+            if (!hasPhysical) totalLabelEl.textContent = 'Total';
+            else if (activeShip) totalLabelEl.textContent = 'Total com frete';
+            else totalLabelEl.textContent = 'Subtotal (sem frete)';
+          }
+
           if (shipRow && shipLabel && shipPrice) {
-            if (activeShip) {
-              shipRow.classList.remove('hidden');
+            shipRow.classList.remove('hidden');
+            if (!hasPhysical) {
+              shipLabel.textContent = 'Entrega digital (PDF)';
+              shipPrice.textContent = 'Grátis';
+              shipPrice.className = 'font-semibold text-emerald-700';
+            } else if (activeShip) {
               shipLabel.textContent = `Frete (${activeShip.name})`;
               shipPrice.textContent = formatBRL(activeShip.price);
+              shipPrice.className = 'font-semibold text-musicel-ink';
             } else {
-              shipRow.classList.add('hidden');
+              shipLabel.textContent = 'Frete (Correios)';
+              shipPrice.textContent = 'A calcular';
+              shipPrice.className = 'font-semibold text-musicel-coral';
             }
           }
+
           const savings = regularTotal - subtotal;
           if (savingsRow && savingsEl) {
             if (savings > 0.01) {
@@ -313,21 +426,27 @@ const schemas = jsonLd
           const input = document.getElementById('cart-cep-input');
           const msgEl = document.getElementById('cart-shipping-msg');
           const btn = document.getElementById('cart-cep-btn');
-          if (!input || !msgEl) return;
+          if (!input || !msgEl) return false;
 
+          hideConfirmBox();
           const cep = input.value.replace(/\D/g, '');
           if (cep.length !== 8) {
-            msgEl.textContent = 'Digite um CEP válido com 8 dígitos.';
+            msgEl.textContent = 'Digite um CEP válido com 8 dígitos para ver o valor do frete.';
             msgEl.className = 'mt-2 text-[11px] font-medium text-musicel-coral';
-            return;
+            input.focus();
+            return false;
           }
 
+          const sig = getCartSig(cart);
           try { localStorage.setItem(CEP_KEY, cep); } catch {}
           if (btn) { btn.disabled = true; btn.textContent = '...'; }
-          msgEl.textContent = 'Calculando nos Correios...';
+          msgEl.textContent = 'Calculando valor do frete nos Correios...';
           msgEl.className = 'mt-2 text-[11px] text-musicel-muted';
           shippingOptions = [];
           selectedShipping = null;
+          lastShippingError = '';
+          lastShippingCep = cep;
+          saveShippingState('', '', [], null);
           renderShippingOptions();
           updateTotals();
 
@@ -337,23 +456,43 @@ const schemas = jsonLd
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 cep,
-                items: cart.map((i) => ({ productType: i.productType, qty: i.qty })),
+                items: cart.map((i) => ({
+                  productType: i.productType,
+                  qty: i.qty,
+                  price: i.price,
+                  ...(Number(i.weight) > 0 ? { weight: Number(i.weight) } : {}),
+                  ...(Number(i.height) > 0 ? { height: Number(i.height) } : {}),
+                  ...(Number(i.width) > 0 ? { width: Number(i.width) } : {}),
+                  ...(Number(i.length) > 0 ? { length: Number(i.length) } : {}),
+                })),
               }),
             });
-            const data = await res.json();
-            if (!data.ok || !Array.isArray(data.options) || data.options.length === 0) {
-              msgEl.textContent = data.error || 'Não foi possível calcular agora. Consulte pelo WhatsApp.';
+            const data = await res.json().catch(() => null);
+            if (!data || !data.ok || !Array.isArray(data.options) || data.options.length === 0) {
+              const errMsg =
+                data && data.code === 'NOT_CONFIGURED'
+                  ? 'Cálculo automático indisponível no momento. Você pode confirmar o pedido para cotarmos o frete pelo WhatsApp.'
+                  : (data && data.error) || 'Não foi possível calcular o frete agora. Você pode confirmar para cotarmos pelo WhatsApp.';
+              lastShippingError = errMsg;
+              msgEl.textContent = errMsg;
               msgEl.className = 'mt-2 text-[11px] font-medium text-musicel-coral';
-            } else {
-              shippingOptions = data.options;
-              selectedShipping = data.options[0];
-              msgEl.className = 'hidden mt-2 text-[11px] text-musicel-muted';
-              renderShippingOptions();
-              updateTotals();
+              return false;
             }
+            shippingOptions = data.options;
+            selectedShipping = data.options[0];
+            lastShippingError = '';
+            saveShippingState(cep, sig, shippingOptions, selectedShipping);
+            msgEl.textContent = 'Selecione o frete desejado — o valor já foi somado abaixo:';
+            msgEl.className = 'mt-2 text-[11px] font-medium text-emerald-700';
+            renderShippingOptions();
+            updateTotals();
+            return true;
           } catch {
-            msgEl.textContent = 'Erro ao consultar frete. Consulte pelo WhatsApp.';
+            const errMsg = 'Não foi possível consultar o frete agora. Você pode confirmar para cotarmos pelo WhatsApp.';
+            lastShippingError = errMsg;
+            msgEl.textContent = errMsg;
             msgEl.className = 'mt-2 text-[11px] font-medium text-musicel-coral';
+            return false;
           } finally {
             if (btn) { btn.disabled = false; btn.textContent = 'Calcular'; }
           }
@@ -363,6 +502,10 @@ const schemas = jsonLd
           selectedShipping = null;
           shippingOptions = [];
           lastCartSig = '';
+          lastShippingError = '';
+          lastShippingCep = '';
+          saveShippingState('', '', [], null);
+          hideConfirmBox();
           writeCart([]);
         }
 
@@ -393,6 +536,8 @@ const schemas = jsonLd
             listEl.innerHTML = '';
             selectedShipping = null;
             shippingOptions = [];
+            lastShippingError = '';
+            hideConfirmBox();
             return;
           }
 
@@ -404,18 +549,35 @@ const schemas = jsonLd
           if (shipBox) shipBox.classList.toggle('hidden', !hasPhysical);
           if (digitalBadge) digitalBadge.classList.toggle('hidden', hasPhysical);
 
-          if (cepInput && !cepInput.value) {
-            try {
-              const saved = localStorage.getItem(CEP_KEY);
-              if (saved) cepInput.value = maskCep(saved);
-            } catch {}
+          let savedCep = '';
+          try {
+            savedCep = (localStorage.getItem(CEP_KEY) || '').replace(/\D/g, '');
+          } catch {}
+          if (cepInput && !cepInput.value && savedCep) {
+            cepInput.value = maskCep(savedCep);
+          }
+
+          const sig = getCartSig(cart);
+          const currentCep = (cepInput ? cepInput.value.replace(/\D/g, '') : '') || savedCep;
+
+          // Tenta restaurar frete salvo para os mesmos itens e CEP
+          if (hasPhysical && !selectedShipping && sig) {
+            const restored = loadShippingState(sig, currentCep);
+            if (restored) {
+              shippingOptions = restored.options;
+              selectedShipping = restored.selected;
+              lastShippingCep = restored.cep;
+              renderShippingOptions();
+            }
           }
 
           // Se os itens físicos mudaram, pede recálculo para evitar frete desatualizado
-          const sig = getCartSig(cart);
           if (lastCartSig && sig !== lastCartSig) {
             selectedShipping = null;
             shippingOptions = [];
+            lastShippingError = '';
+            saveShippingState('', '', [], null);
+            hideConfirmBox();
             const msgEl = document.getElementById('cart-shipping-msg');
             if (msgEl && hasPhysical) {
               msgEl.textContent = 'Itens atualizados — clique em Calcular para atualizar o frete.';
@@ -429,7 +591,7 @@ const schemas = jsonLd
             .map((item) => {
               const line = item.price * item.qty;
               const typeLabel = item.productType === 'physical' ? 'Impresso' : 'Digital (PDF)';
-              const priceLabel = item.price > 0 ? formatBRL(item.price) : 'Sob consulta';
+              const priceLabel = item.price > 0 ? formatBRL(line) : 'Sob consulta';
               return `
                 <li class="flex gap-3.5 rounded-2xl border border-musicel-border bg-white p-3 transition hover:border-musicel-aqua">
                   <img src="${item.image}" alt="${item.name.replace(/"/g, '&quot;')}" class="h-18 w-18 shrink-0 rounded-xl bg-musicel-mist object-cover" loading="lazy" />
@@ -460,7 +622,91 @@ const schemas = jsonLd
           updateTotals();
         }
 
-        function checkoutWhatsApp() {
+        function openConfirmBox() {
+          const cart = readCart();
+          if (cart.length === 0) return;
+          const confirmBox = document.getElementById('cart-confirm-box');
+          const summaryEl = document.getElementById('cart-confirm-summary');
+          const warnEl = document.getElementById('cart-confirm-warn');
+          const sendLabel = document.getElementById('cart-confirm-send-label');
+          const actionBtns = document.getElementById('cart-action-buttons');
+          const cepInput = document.getElementById('cart-cep-input');
+          if (!confirmBox || !summaryEl || !warnEl || !sendLabel) return;
+
+          let subtotal = 0;
+          cart.forEach((item) => { subtotal += item.price * item.qty; });
+          const hasPhysical = cart.some((i) => i.productType === 'physical');
+          const activeShip = hasPhysical ? selectedShipping : null;
+          const total = subtotal + (activeShip ? activeShip.price : 0);
+          const cepVal = cepInput ? cepInput.value.trim() : '';
+
+          if (activeShip) {
+            const prazo = activeShip.days > 0 ? ` (${activeShip.days} ${activeShip.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
+            summaryEl.innerHTML = `
+              <div class="flex justify-between"><span>Produtos</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+              <div class="flex justify-between gap-2"><span>Frete (${activeShip.name}${prazo})</span><strong class="text-musicel-ink shrink-0">${formatBRL(activeShip.price)}</strong></div>
+              ${cepVal ? `<div class="text-[11px] text-musicel-muted">CEP de entrega: ${cepVal}</div>` : ''}
+              <div class="flex justify-between border-t border-musicel-border pt-1.5 text-sm font-bold text-musicel-ink"><span>Total com frete</span><span>${formatBRL(total)}</span></div>
+            `;
+            warnEl.classList.add('hidden');
+            sendLabel.textContent = 'Confirmar e enviar no WhatsApp';
+          } else if (!hasPhysical) {
+            summaryEl.innerHTML = `
+              <div class="flex justify-between"><span>Produtos (Digital PDF)</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+              <div class="flex justify-between"><span>Frete</span><strong class="text-emerald-700">Grátis</strong></div>
+              <div class="flex justify-between border-t border-musicel-border pt-1.5 text-sm font-bold text-musicel-ink"><span>Total</span><span>${formatBRL(subtotal)}</span></div>
+            `;
+            warnEl.classList.add('hidden');
+            sendLabel.textContent = 'Confirmar e enviar no WhatsApp';
+          } else {
+            summaryEl.innerHTML = `
+              <div class="flex justify-between"><span>Subtotal dos produtos</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
+              <div class="flex justify-between"><span>Frete</span><strong class="text-musicel-coral">A cotar no WhatsApp</strong></div>
+            `;
+            warnEl.textContent = lastShippingError || 'O valor do frete ainda não foi calculado. Você confirma enviar assim para cotarmos pelo WhatsApp?';
+            warnEl.classList.remove('hidden');
+            sendLabel.textContent = 'Enviar sem frete calculado';
+          }
+
+          if (actionBtns) actionBtns.classList.add('hidden');
+          confirmBox.classList.remove('hidden');
+          confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function requestCartReview() {
+          const cart = readCart();
+          if (cart.length === 0) return;
+          const hasPhysical = cart.some((i) => i.productType === 'physical');
+          if (!hasPhysical || selectedShipping) {
+            openConfirmBox();
+            return;
+          }
+
+          const cepInput = document.getElementById('cart-cep-input');
+          const msgEl = document.getElementById('cart-shipping-msg');
+          const cepDigits = cepInput ? cepInput.value.replace(/\D/g, '') : '';
+
+          if (cepDigits.length !== 8) {
+            if (msgEl) {
+              msgEl.textContent = 'Informe seu CEP e clique em Calcular para ver o valor do frete antes de enviar.';
+              msgEl.className = 'mt-2 text-[11px] font-medium text-musicel-coral';
+            }
+            if (cepInput) cepInput.focus();
+            return;
+          }
+
+          // Se já houve falha para este mesmo CEP, deixa o cliente confirmar envio sem frete
+          if (lastShippingError && lastShippingCep === cepDigits) {
+            openConfirmBox();
+            return;
+          }
+
+          // Dispara o cálculo automaticamente e para na tela mostrando o valor (não abre o WhatsApp!)
+          await calculateCartShipping();
+          openConfirmBox();
+        }
+
+        function sendCartToWhatsApp() {
           const cart = readCart();
           if (cart.length === 0) return;
           const nameInput = document.getElementById('cart-customer-name');
@@ -493,18 +739,22 @@ const schemas = jsonLd
               const prazo = activeShip.days > 0 ? ` (${activeShip.days} ${activeShip.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
               msg += `\n*Frete (${activeShip.name}):* ${formatBRL(activeShip.price)}${prazo}`;
               if (cepVal) msg += `\n*CEP:* ${cepVal}`;
+              msg += `\n*Total com frete:* ${formatBRL(total)}`;
             } else if (cepVal) {
-              msg += `\n*Frete:* a calcular para o CEP ${cepVal}`;
+              msg += `\n*Frete:* a cotar para o CEP ${cepVal}`;
+              msg += `\n*Total estimado (sem frete):* ${formatBRL(subtotal)}`;
             } else {
               msg += `\n*Frete:* a confirmar no atendimento`;
+              msg += `\n*Total estimado (sem frete):* ${formatBRL(subtotal)}`;
             }
           } else {
             msg += `\n*Entrega:* Digital (PDF) — sem frete`;
+            msg += `\n*Total:* ${formatBRL(subtotal)}`;
           }
-          msg += `\n*Total estimado:* ${formatBRL(total)}`;
           if (note) msg += `\n*Observações / Cidade:* ${note}`;
           msg += '\n\nPode confirmar disponibilidade e forma de pagamento (PIX/cartão)?';
 
+          hideConfirmBox();
           const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
           window.open(url, '_blank', 'noopener,noreferrer');
         }
@@ -514,6 +764,16 @@ const schemas = jsonLd
           const target = e.target;
           if (target instanceof HTMLInputElement && target.id === 'cart-cep-input') {
             target.value = maskCep(target.value);
+            const digits = target.value.replace(/\D/g, '');
+            if (digits !== lastShippingCep) {
+              selectedShipping = null;
+              shippingOptions = [];
+              lastShippingError = '';
+              saveShippingState('', '', [], null);
+              hideConfirmBox();
+              renderShippingOptions();
+              updateTotals();
+            }
           }
         });
         document.addEventListener('change', (e) => {
@@ -522,16 +782,31 @@ const schemas = jsonLd
             const found = shippingOptions.find((o) => o.id === target.value);
             if (found) {
               selectedShipping = found;
+              const cart = readCart();
+              const cepInput = document.getElementById('cart-cep-input');
+              const cepDigits = cepInput ? cepInput.value.replace(/\D/g, '') : lastShippingCep;
+              saveShippingState(cepDigits, getCartSig(cart), shippingOptions, selectedShipping);
               renderShippingOptions();
               updateTotals();
+              const confirmBox = document.getElementById('cart-confirm-box');
+              if (confirmBox && !confirmBox.classList.contains('hidden')) {
+                openConfirmBox();
+              }
             }
           }
         });
         document.addEventListener('click', (e) => {
           const target = e.target;
-          if (target instanceof Element && target.closest('#cart-cep-btn')) {
+          if (!(target instanceof Element)) return;
+          if (target.closest('#cart-cep-btn')) {
             e.preventDefault();
             calculateCartShipping();
+          } else if (target.closest('#cart-confirm-cancel')) {
+            e.preventDefault();
+            hideConfirmBox();
+          } else if (target.closest('#cart-confirm-send')) {
+            e.preventDefault();
+            sendCartToWhatsApp();
           }
         });
         document.addEventListener('keydown', (e) => {
@@ -598,7 +873,7 @@ const schemas = jsonLd
           }
 
           if (target.closest('[data-cart-checkout]')) {
-            checkoutWhatsApp();
+            requestCartReview();
             return;
           }
         });

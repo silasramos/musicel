@@ -12,6 +12,8 @@ const featuredModules = [
     category: 'Educação Inclusiva',
     duration: 'Aula completa',
     image: '/images/course-online-1.webp',
+    width: 999,
+    height: 699,
     description: 'Estratégias lúdicas e embasadas na neurociência para trabalhar música e desenvolvimento com alunos da educação especial.',
   },
   {
@@ -19,6 +21,8 @@ const featuredModules = [
     category: 'Metodologia Musicel',
     duration: '05:47',
     image: '/images/course-online-2.webp',
+    width: 1000,
+    height: 562,
     description: 'Introdução aos pilares da metodologia lúdica e ao olhar individualizado para cada estudante.',
   },
   {
@@ -26,6 +30,8 @@ const featuredModules = [
     category: 'Prática Pedagógica',
     duration: '13:51',
     image: '/images/music-3.webp',
+    width: 1000,
+    height: 562,
     description: 'Demonstração prática de dinâmica visual e psicomotora para fixação das notas musicais.',
   },
 ];
@@ -43,6 +49,10 @@ function formatDateBR(iso: string) {
 <BaseLayout
   title="Curso Online & Canal YouTube | Instituto Musicel"
   description="Aulas em vídeo, capacitação online e vídeos públicos recentes do canal oficial do Instituto Musicel (@celia0701)."
+  breadcrumbs={[
+    { name: 'Início', href: '/' },
+    { name: 'Curso Online', href: '/curso-online' },
+  ]}
 >
   <PageHero
     eyebrow="Curso Online & YouTube"
@@ -139,7 +149,7 @@ function formatDateBR(iso: string) {
         {featuredModules.map((v) => (
           <article class="overflow-hidden rounded-3xl border border-musicel-border bg-white shadow-soft">
             <div class="relative aspect-video overflow-hidden bg-musicel-ink">
-              <img src={v.image} alt={v.title} loading="lazy" class="h-full w-full object-cover opacity-90" />
+              <img src={v.image} alt={v.title} width={v.width} height={v.height} loading="lazy" class="h-full w-full object-cover opacity-90" />
               <span class="absolute right-3 bottom-3 rounded-full bg-musicel-ink/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                 {v.duration}
               </span>

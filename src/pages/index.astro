@@ -26,28 +26,44 @@ const heroSlides = [
     src: '/images/hero-1.webp',
     alt: 'A Arte nos Conecta — Instituto Musicel',
     position: 'object-[50%_46%]',
+    width: 1280,
+    height: 720,
   },
   {
     src: '/images/hero-2.webp',
     alt: 'A Arte nos Liberta — Instituto Musicel',
     position: 'object-[50%_46%]',
+    width: 1280,
+    height: 720,
   },
   {
     src: '/images/hero-4.webp',
     alt: 'A Arte nos Inspira — Instituto Musicel',
     position: 'object-[50%_50%]',
+    width: 1280,
+    height: 720,
   },
   {
     src: '/images/hero-5.webp',
     alt: 'A Arte nos Desperta — Instituto Musicel',
     position: 'object-[50%_50%]',
+    width: 1280,
+    height: 720,
   },
   {
     src: '/images/hero-3.webp',
     alt: 'Musicalização Infantil — Instituto Musicel',
     position: 'object-[50%_50%]',
+    width: 960,
+    height: 720,
   },
 ];
+
+const modalityDimensions: Record<string, { width: number; height: number }> = {
+  '/images/music-1.webp': { width: 1000, height: 562 },
+  '/images/course-online-2.webp': { width: 1000, height: 562 },
+  '/images/music-2.webp': { width: 1000, height: 562 },
+};
 
 const colorBadge: Record<string, string> = {
   mint: 'bg-musicel-mint text-musicel-teal',
@@ -81,9 +97,11 @@ const colorBadge: Record<string, string> = {
               <img
                 src={slide.src}
                 alt={slide.alt}
-                loading="eager"
+                width={slide.width}
+                height={slide.height}
+                loading={idx === 0 ? 'eager' : 'lazy'}
                 fetchpriority={idx === 0 ? 'high' : 'auto'}
-                decoding="sync"
+                decoding={idx === 0 ? 'sync' : 'async'}
                 class:list={['h-full w-full object-cover', slide.position]}
               />
             </div>
@@ -93,8 +111,10 @@ const colorBadge: Record<string, string> = {
             <img
               src={heroSlides[0].src}
               alt=""
-              loading="eager"
-              decoding="sync"
+              width={heroSlides[0].width}
+              height={heroSlides[0].height}
+              loading="lazy"
+              decoding="async"
               class:list={['h-full w-full object-cover', heroSlides[0].position]}
             />
           </div>
@@ -171,17 +191,17 @@ const colorBadge: Record<string, string> = {
         <div>
           <dt class="text-xs font-medium text-musicel-muted">Tradição</dt>
           <dd class="mt-0.5 text-2xl font-bold text-musicel-ink sm:text-3xl">30+</dd>
-          <p class="text-[11px] text-musicel-muted">anos de história</p>
+          <dd class="text-[11px] text-musicel-muted">anos de história</dd>
         </div>
         <div>
           <dt class="text-xs font-medium text-musicel-muted">Loja própria</dt>
           <dd class="mt-0.5 text-2xl font-bold text-musicel-teal sm:text-3xl">{products.length}</dd>
-          <p class="text-[11px] text-musicel-muted">materiais e kits</p>
+          <dd class="text-[11px] text-musicel-muted">materiais e kits</dd>
         </div>
         <div>
           <dt class="text-xs font-medium text-musicel-muted">Clínica</dt>
           <dd class="mt-0.5 text-2xl font-bold text-musicel-ink sm:text-3xl">4</dd>
-          <p class="text-[11px] text-musicel-muted">especialidades</p>
+          <dd class="text-[11px] text-musicel-muted">especialidades</dd>
         </div>
       </dl>
     </div>
@@ -257,6 +277,8 @@ const colorBadge: Record<string, string> = {
               <img
                 src={mod.image}
                 alt={mod.title}
+                width={modalityDimensions[mod.image]?.width}
+                height={modalityDimensions[mod.image]?.height}
                 loading="lazy"
                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
@@ -305,6 +327,8 @@ const colorBadge: Record<string, string> = {
               <img
                 src="/images/school-front.webp"
                 alt="Fachada do Instituto Musicel em Paulínia"
+                width="1087"
+                height="800"
                 loading="lazy"
                 class="aspect-[4/3] w-full object-cover"
               />
@@ -314,6 +338,8 @@ const colorBadge: Record<string, string> = {
                 <img
                   src="/images/about-1.webp"
                   alt="Sala de música e aprendizado lúdico"
+                  width="624"
+                  height="600"
                   loading="lazy"
                   class="aspect-[4/3] w-full object-cover"
                 />
@@ -464,6 +490,8 @@ const colorBadge: Record<string, string> = {
             <img
               src="/images/clinic-1.webp"
               alt="Atendimento clínico multidisciplinar no Instituto Musicel"
+              width="1000"
+              height="562"
               loading="lazy"
               class="w-full rounded-[1.4rem] bg-white object-cover"
             />
