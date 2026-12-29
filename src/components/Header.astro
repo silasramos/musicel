@@ -2,12 +2,14 @@
 import { NAV_LINKS, SITE, buildWhatsAppUrl } from '../data/site';
 
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isHome = currentPath === '/';
 const visitWa = buildWhatsAppUrl(
   'Olá! Gostaria de agendar uma visita ou aula experimental no Instituto Musicel.'
 );
 ---
 
-<!-- Barra institucional superior (Azul Marinho profundo) -->
+<!-- Barra institucional superior (Azul Marinho profundo) — exibida apenas na Home para manter páginas internas compactas -->
+{isHome && (
 <div class="hidden bg-musicel-deep text-xs text-white/90 md:block">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-2">
     <div class="flex items-center gap-5">
@@ -35,16 +37,25 @@ const visitWa = buildWhatsAppUrl(
     </div>
   </div>
 </div>
+)}
 
 <!-- Header principal sticky em Azul Royal oficial (#003891) -->
 <header class="sticky top-0 z-50 border-b border-white/15 bg-musicel-ink/96 shadow-md backdrop-blur-lg">
-  <div class="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 sm:h-28 sm:px-6">
+  <div
+    class:list={[
+      'mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6',
+      isHome ? 'h-24 sm:h-28' : 'h-16 sm:h-[72px]',
+    ]}
+  >
     <!-- Logo transparente direto sobre o azul royal (#003891) -->
     <a href="/" class="flex shrink-0 items-center transition hover:scale-[1.03]" aria-label="Instituto Musicel — Início">
       <img
         src="/images/logo-musicel-v2.webp"
         alt="Instituto Musicel"
-        class="h-18 w-auto object-contain sm:h-24"
+        class:list={[
+          'w-auto object-contain',
+          isHome ? 'h-18 sm:h-24' : 'h-11 sm:h-13',
+        ]}
         width="285"
         height="248"
       />
@@ -63,7 +74,8 @@ const visitWa = buildWhatsAppUrl(
           <a
             href={link.href}
             class:list={[
-              'rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
+              'whitespace-nowrap rounded-full text-sm font-medium transition-colors',
+              isHome ? 'px-3.5 py-2' : 'px-3 py-1.5',
               isActive
                 ? 'bg-white/18 text-musicel-peach font-semibold'
                 : 'text-white/90 hover:bg-white/12 hover:text-white',
@@ -76,12 +88,15 @@ const visitWa = buildWhatsAppUrl(
     </nav>
 
     <!-- Ações direita -->
-    <div class="flex items-center gap-2.5">
+    <div class="flex shrink-0 items-center gap-2.5">
       <button
         type="button"
         data-open-cart
         aria-label="Abrir carrinho"
-        class="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-musicel-peach hover:bg-white/20 cursor-pointer"
+        class:list={[
+          'relative inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-musicel-peach hover:bg-white/20 cursor-pointer',
+          isHome ? 'h-11 w-11' : 'h-10 w-10',
+        ]}
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
         <span
@@ -96,7 +111,10 @@ const visitWa = buildWhatsAppUrl(
         href={visitWa}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden sm:inline-flex items-center gap-2 rounded-full bg-musicel-peach px-4.5 py-2.5 text-sm font-bold text-musicel-deep shadow-sm transition hover:-translate-y-0.5 hover:bg-[#ffae24]"
+        class:list={[
+          'hidden sm:inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-musicel-peach text-sm font-bold text-musicel-deep shadow-sm transition hover:-translate-y-0.5 hover:bg-[#ffae24]',
+          isHome ? 'px-4.5 py-2.5' : 'px-4 py-2',
+        ]}
       >
         Agendar Visita
       </a>
@@ -108,7 +126,10 @@ const visitWa = buildWhatsAppUrl(
         aria-label="Abrir menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white lg:hidden cursor-pointer"
+        class:list={[
+          'inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 text-white lg:hidden cursor-pointer',
+          isHome ? 'h-11 w-11' : 'h-10 w-10',
+        ]}
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
       </button>
@@ -116,7 +137,13 @@ const visitWa = buildWhatsAppUrl(
   </div>
 
   <!-- Gaveta de navegação mobile -->
-  <div id="mobile-menu" class="hidden max-h-[calc(100vh-6rem)] overflow-y-auto border-t border-musicel-border bg-white lg:hidden">
+  <div
+    id="mobile-menu"
+    class:list={[
+      'hidden overflow-y-auto border-t border-musicel-border bg-white lg:hidden',
+      isHome ? 'max-h-[calc(100vh-6rem)]' : 'max-h-[calc(100vh-4rem)]',
+    ]}
+  >
     <nav aria-label="Navegação mobile" class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
       {NAV_LINKS.map((link) => {
         const isActive =
