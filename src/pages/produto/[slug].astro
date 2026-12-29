@@ -202,6 +202,7 @@ const breadcrumbs = [
           </button>
 
           <a
+            id="prod-direct-wa"
             href={directWa}
             target="_blank"
             rel="noopener noreferrer"
@@ -215,7 +216,7 @@ const breadcrumbs = [
           <div class="mt-6 rounded-3xl border border-musicel-border bg-white p-5 shadow-soft">
             <div class="flex items-center justify-between gap-2">
               <label for="prod-cep-input" class="text-xs font-bold uppercase tracking-wider text-musicel-ink">
-                Calcular frete · Correios
+                Calcular frete
               </label>
               <a
                 href="https://buscacepinter.correios.com.br/"
@@ -280,7 +281,7 @@ const breadcrumbs = [
     )}
   </section>
 
-  <script is:inline define:vars={{ shippingItemPayload }}>
+  <script is:inline define:vars={{ shippingItemPayload, productName: product.name, productPrice: currentPrice, isPhysicalProd: isPhysical, waNumber: SITE.whatsappNumber, defaultDirectWa: directWa }}>
     (function () {
       const mainImg = document.getElementById('main-product-img');
       const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
@@ -301,13 +302,73 @@ const breadcrumbs = [
       const cepBtn = document.getElementById('prod-cep-btn');
       const msgEl = document.getElementById('prod-ship-msg');
       const listEl = document.getElementById('prod-ship-list');
+      const waBtn = document.getElementById('prod-direct-wa');
       if (!cepInput || !cepBtn || !msgEl || !listEl) return;
 
       const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const formatShipLabel = (opt) => {
+        if (opt.displayName) return opt.displayName;
+        const comp = String(opt.company || '').trim();
+        const name = String(opt.name || '').trim();
+        if (comp && name && !name.toLowerCase().startsWith(comp.toLowerCase())) return `${comp} – ${name}`;
+        return name || comp || 'Frete';
+      };
       const mask = (s) => {
         const d = String(s || '').replace(/\D/g, '').slice(0, 8);
         return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
       };
+
+      let prodOptions = [];
+      let selectedProdOpt = null;
+      let lastCalcCep = '';
+
+      function updateDirectWa() {
+        if (!waBtn) return;
+        if (!selectedProdOpt) {
+          waBtn.setAttribute('href', defaultDirectWa);
+          return;
+        }
+        const label = formatShipLabel(selectedProdOpt);
+        const prazo = selectedProdOpt.days > 0 ? ` (${selectedProdOpt.days} ${selectedProdOpt.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
+        const cepFormatted = mask(lastCalcCep || cepInput.value);
+        const priceNum = Number(productPrice || 0);
+        const kind = isPhysicalProd ? 'Impresso' : 'Digital PDF';
+        let msg = `Olá, Instituto Musicel! Tenho interesse no material:\n*${productName}* (${kind})\nValor do produto: ${priceNum > 0 ? formatBRL(priceNum) : 'Sob consulta'}`;
+        msg += `\n*Frete selecionado:* ${label} — ${formatBRL(selectedProdOpt.price)}${prazo}`;
+        if (cepFormatted.replace(/\D/g, '').length === 8) msg += `\n*CEP:* ${cepFormatted}`;
+        if (priceNum > 0) msg += `\n*Total com frete:* ${formatBRL(priceNum + Number(selectedProdOpt.price || 0))}`;
+        msg += `\n\nPode me informar disponibilidade e como comprar?`;
+        waBtn.setAttribute('href', `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`);
+      }
+
+      function renderProdOptions() {
+        if (!prodOptions.length) {
+          listEl.classList.add('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.innerHTML = prodOptions
+          .map((opt) => {
+            const checked = selectedProdOpt && selectedProdOpt.id === opt.id;
+            const label = formatShipLabel(opt);
+            const prazo = opt.days > 0 ? `${opt.days} ${opt.days === 1 ? 'dia útil' : 'dias úteis'}` : 'Consulte prazo';
+            return `
+              <li>
+                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-2.5 text-xs transition ${
+                  checked ? 'border-musicel-teal bg-white font-semibold shadow-xs' : 'border-musicel-border bg-musicel-mist/70 hover:border-musicel-aqua'
+                }">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <input type="radio" name="prod-shipping-opt" value="${opt.id}" ${checked ? 'checked' : ''} class="accent-[#003891]" />
+                    <span class="truncate text-musicel-ink">${label} <span class="font-normal text-musicel-muted">· ${prazo}</span></span>
+                  </span>
+                  <span class="shrink-0 text-sm font-bold text-musicel-teal">${formatBRL(opt.price)}</span>
+                </label>
+              </li>
+            `;
+          })
+          .join('');
+        listEl.classList.remove('hidden');
+      }
 
       try {
         const saved = localStorage.getItem('musicel_cep_v1');
@@ -316,6 +377,25 @@ const breadcrumbs = [
 
       cepInput.addEventListener('input', () => {
         cepInput.value = mask(cepInput.value);
+        const digits = cepInput.value.replace(/\D/g, '');
+        if (digits !== lastCalcCep) {
+          prodOptions = [];
+          selectedProdOpt = null;
+          renderProdOptions();
+          updateDirectWa();
+        }
+      });
+
+      listEl.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t instanceof HTMLInputElement && t.name === 'prod-shipping-opt') {
+          const found = prodOptions.find((o) => o.id === t.value);
+          if (found) {
+            selectedProdOpt = found;
+            renderProdOptions();
+            updateDirectWa();
+          }
+        }
       });
 
       async function calc() {
@@ -329,10 +409,13 @@ const breadcrumbs = [
         try { localStorage.setItem('musicel_cep_v1', cep); } catch {}
         cepBtn.disabled = true;
         cepBtn.textContent = '...';
-        msgEl.textContent = 'Consultando opções dos Correios...';
+        msgEl.textContent = 'Consultando transportadoras disponíveis...';
         msgEl.className = 'mt-2.5 text-xs text-musicel-muted';
-        listEl.classList.add('hidden');
-        listEl.innerHTML = '';
+        prodOptions = [];
+        selectedProdOpt = null;
+        lastCalcCep = cep;
+        renderProdOptions();
+        updateDirectWa();
 
         try {
           const res = await fetch('/api/frete', {
@@ -340,26 +423,18 @@ const breadcrumbs = [
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ cep, items: [shippingItemPayload] }),
           });
-          const data = await res.json();
-          if (!data.ok || !Array.isArray(data.options) || data.options.length === 0) {
-            msgEl.textContent = data.error || 'Não foi possível calcular agora. Consulte pelo WhatsApp.';
+          const data = await res.json().catch(() => null);
+          if (!data || !data.ok || !Array.isArray(data.options) || data.options.length === 0) {
+            msgEl.textContent = (data && data.error) || 'Não foi possível calcular agora. Consulte pelo WhatsApp.';
             msgEl.className = 'mt-2.5 text-xs font-medium text-musicel-coral';
             return;
           }
-          msgEl.textContent = 'Valores estimados saindo de Paulínia/SP (via SuperFrete):';
-          msgEl.className = 'mt-2.5 text-[11px] text-musicel-muted';
-          listEl.innerHTML = data.options
-            .map((opt) => {
-              const prazo = opt.days > 0 ? `${opt.days} ${opt.days === 1 ? 'dia útil' : 'dias úteis'}` : 'Consulte prazo';
-              return `
-                <li class="flex items-center justify-between rounded-xl border border-musicel-border bg-musicel-mist/70 px-3.5 py-2.5 text-xs">
-                  <span class="font-semibold text-musicel-ink">${opt.name} <span class="font-normal text-musicel-muted">· ${prazo}</span></span>
-                  <span class="text-sm font-bold text-musicel-teal">${formatBRL(opt.price)}</span>
-                </li>
-              `;
-            })
-            .join('');
-          listEl.classList.remove('hidden');
+          prodOptions = data.options;
+          selectedProdOpt = data.options[0];
+          msgEl.textContent = 'Selecione a opção de frete — ela será incluída no pedido pelo WhatsApp:';
+          msgEl.className = 'mt-2.5 text-[11px] font-medium text-emerald-700';
+          renderProdOptions();
+          updateDirectWa();
         } catch {
           msgEl.textContent = 'Erro ao consultar frete. Consulte pelo WhatsApp.';
           msgEl.className = 'mt-2.5 text-xs font-medium text-musicel-coral';

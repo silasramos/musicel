@@ -321,6 +321,15 @@ if (jsonLd) {
           if (actionBtns) actionBtns.classList.remove('hidden');
         }
 
+        function formatShipLabel(opt) {
+          if (!opt) return 'Frete';
+          if (opt.displayName) return opt.displayName;
+          const comp = String(opt.company || '').trim();
+          const name = String(opt.name || '').trim();
+          if (comp && name && !name.toLowerCase().startsWith(comp.toLowerCase())) return `${comp} – ${name}`;
+          return name || comp || 'Frete';
+        }
+
         function maskCep(raw) {
           const d = String(raw || '').replace(/\D/g, '').slice(0, 8);
           return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
@@ -372,11 +381,11 @@ if (jsonLd) {
               shipPrice.textContent = 'Grátis';
               shipPrice.className = 'font-semibold text-emerald-700';
             } else if (activeShip) {
-              shipLabel.textContent = `Frete (${activeShip.name})`;
+              shipLabel.textContent = `Frete (${formatShipLabel(activeShip)})`;
               shipPrice.textContent = formatBRL(activeShip.price);
               shipPrice.className = 'font-semibold text-musicel-ink';
             } else {
-              shipLabel.textContent = 'Frete (Correios)';
+              shipLabel.textContent = 'Frete';
               shipPrice.textContent = 'A calcular';
               shipPrice.className = 'font-semibold text-musicel-coral';
             }
@@ -405,6 +414,7 @@ if (jsonLd) {
           box.innerHTML = shippingOptions
             .map((opt) => {
               const checked = selectedShipping && selectedShipping.id === opt.id;
+              const label = formatShipLabel(opt);
               const prazo = opt.days > 0 ? `${opt.days} ${opt.days === 1 ? 'dia útil' : 'dias úteis'}` : 'Consulte prazo';
               return `
                 <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
@@ -412,7 +422,7 @@ if (jsonLd) {
                 }">
                   <span class="flex items-center gap-2 min-w-0">
                     <input type="radio" name="cart-shipping-opt" value="${opt.id}" ${checked ? 'checked' : ''} class="accent-[#003891]" />
-                    <span class="truncate text-musicel-ink">${opt.name} <span class="font-normal text-musicel-muted">· ${prazo}</span></span>
+                    <span class="truncate text-musicel-ink">${label} <span class="font-normal text-musicel-muted">· ${prazo}</span></span>
                   </span>
                   <span class="shrink-0 font-bold text-musicel-ink">${formatBRL(opt.price)}</span>
                 </label>
@@ -440,7 +450,7 @@ if (jsonLd) {
           const sig = getCartSig(cart);
           try { localStorage.setItem(CEP_KEY, cep); } catch {}
           if (btn) { btn.disabled = true; btn.textContent = '...'; }
-          msgEl.textContent = 'Calculando valor do frete nos Correios...';
+          msgEl.textContent = 'Calculando transportadoras disponíveis...';
           msgEl.className = 'mt-2 text-[11px] text-musicel-muted';
           shippingOptions = [];
           selectedShipping = null;
@@ -641,10 +651,11 @@ if (jsonLd) {
           const cepVal = cepInput ? cepInput.value.trim() : '';
 
           if (activeShip) {
+            const label = formatShipLabel(activeShip);
             const prazo = activeShip.days > 0 ? ` (${activeShip.days} ${activeShip.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
             summaryEl.innerHTML = `
               <div class="flex justify-between"><span>Produtos</span><strong class="text-musicel-ink">${formatBRL(subtotal)}</strong></div>
-              <div class="flex justify-between gap-2"><span>Frete (${activeShip.name}${prazo})</span><strong class="text-musicel-ink shrink-0">${formatBRL(activeShip.price)}</strong></div>
+              <div class="flex justify-between gap-2"><span>Frete (${label}${prazo})</span><strong class="text-musicel-ink shrink-0">${formatBRL(activeShip.price)}</strong></div>
               ${cepVal ? `<div class="text-[11px] text-musicel-muted">CEP de entrega: ${cepVal}</div>` : ''}
               <div class="flex justify-between border-t border-musicel-border pt-1.5 text-sm font-bold text-musicel-ink"><span>Total com frete</span><span>${formatBRL(total)}</span></div>
             `;
@@ -736,8 +747,9 @@ if (jsonLd) {
           let msg = `${header}\n\n${lines.join('\n')}\n\n*Subtotal produtos:* ${formatBRL(subtotal)}`;
           if (hasPhysical) {
             if (activeShip) {
+              const label = formatShipLabel(activeShip);
               const prazo = activeShip.days > 0 ? ` (${activeShip.days} ${activeShip.days === 1 ? 'dia útil' : 'dias úteis'})` : '';
-              msg += `\n*Frete (${activeShip.name}):* ${formatBRL(activeShip.price)}${prazo}`;
+              msg += `\n*Frete (${label}):* ${formatBRL(activeShip.price)}${prazo}`;
               if (cepVal) msg += `\n*CEP:* ${cepVal}`;
               msg += `\n*Total com frete:* ${formatBRL(total)}`;
             } else if (cepVal) {

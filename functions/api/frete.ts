@@ -29,6 +29,9 @@ interface SuperFreteService {
   delivery_time?: number;
   custom_delivery_time?: number;
   error?: string;
+  has_error?: boolean;
+  available?: boolean;
+  status?: string;
   company?: {
     name?: string;
     picture?: string;
@@ -195,7 +198,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       body: JSON.stringify({
         from: { postal_code: fromCep },
         to: { postal_code: toCep },
-        services: '1,2,17', // 1=SEDEX, 2=PAC, 17=Mini Envios
+        services: '1,2,3,17,31', // 1=PAC, 2=SEDEX, 3=Jadlog, 17=Mini Envios, 31=Loggi
         ...(useInsurance ? { options: { insurance_value: insuredValue, own_hand: false, receipt: false } } : {}),
         package: pkg,
       }),
@@ -207,7 +210,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       return jsonResponse(
         {
           ok: false,
-          error: 'Não foi possível consultar os Correios agora. Tente novamente ou finalize pelo WhatsApp.',
+          error: 'Não foi possível consultar o frete agora. Tente novamente ou finalize pelo WhatsApp.',
         },
         502
       );
@@ -225,24 +228,40 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       .map((s) => {
         const priceVal = parsePrice(s.price) || parsePrice(s.custom_price);
         const daysVal = Number(s.delivery_time ?? s.custom_delivery_time ?? 0);
+        const companyName = s.company?.name?.trim() || 'Correios';
+        const serviceName = String(s.name || '').trim();
+        const statusStr = String(s.status || '').trim().toLowerCase();
+        const hasStatusError =
+          statusStr === 'unavailable' || statusStr === 'error' || statusStr === 'disabled';
+        const displayName =
+          serviceName && !serviceName.toLowerCase().startsWith(companyName.toLowerCase())
+            ? `${companyName} – ${serviceName}`
+            : serviceName || companyName;
         return {
-          error: s.error,
+          invalid:
+            Boolean(s.error) ||
+            s.has_error === true ||
+            s.available === false ||
+            hasStatusError ||
+            priceVal <= 0 ||
+            !serviceName,
           id: String(s.id),
-          name: s.name,
-          company: s.company?.name || 'Correios',
+          name: serviceName,
+          company: companyName,
+          displayName,
           price: Number(priceVal.toFixed(2)),
-          days: Number.isFinite(daysVal) ? daysVal : 0,
+          days: Number.isFinite(daysVal) && daysVal > 0 ? daysVal : 0,
         };
       })
-      .filter((s) => !s.error && s.price > 0)
-      .map(({ error: _err, ...rest }) => rest)
+      .filter((s) => !s.invalid)
+      .map(({ invalid: _inv, ...rest }) => rest)
       .sort((a, b) => a.price - b.price);
 
     if (options.length === 0) {
       return jsonResponse(
         {
           ok: false,
-          error: 'Nenhuma modalidade dos Correios disponível para este CEP/pacote. Consulte pelo WhatsApp.',
+          error: 'Nenhuma transportadora disponível para este CEP/pacote. Consulte pelo WhatsApp.',
         },
         200
       );
@@ -258,7 +277,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   } catch (err) {
     console.error('SuperFrete fetch failed:', err);
     return jsonResponse(
-      { ok: false, error: 'Falha de comunicação com os Correios. Tente novamente em instantes.' },
+      { ok: false, error: 'Falha de comunicação ao consultar o frete. Tente novamente em instantes.' },
       502
     );
   }
